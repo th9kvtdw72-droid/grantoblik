@@ -1,0 +1,1088 @@
+<!doctype html>
+<html lang="uk">
+<style>body{margin:0}[hidden]{display:none!important}</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%2324489a%27/%3E%3Cpath d=%27M7 18V11M12 18V6M17 18v-5%27 stroke=%27white%27 stroke-width=%272.4%27 stroke-linecap=%27round%27/%3E%3C/svg%3E">
+<title>BusinessFlow Грантовий облік</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: «кошторис» workspace — light sidebar, page title with one plain line of help, the grant's plan/fact table is the centre of every screen. Stamp-blue ink is the only accent; status colours appear only where they mean something. */
+:root {
+  --bg: #edf0f3;
+  --surface: #ffffff;
+  --surface-2: #f6f7f9;
+  --fg: #17202b;
+  --muted: #5e6a78;
+  --line: #d9dee4;
+  --line-2: #e8ebef;
+  --track: #e6e9ee;
+  --accent: #24489a;
+  --accent-soft: #e8edf8;
+  --accent-fg: #ffffff;
+  --time: #b7791f;
+  --ok: #2f7d4f; --ok-bg: #e5f2ea;
+  --warn: #9a620a; --warn-bg: #fbf1dc;
+  --err: #b42318; --err-bg: #fbe8e6;
+  --font: "Onest", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12161b; --surface: #1a2027; --surface-2: #161b21; --fg: #e6eaf0; --muted: #9aa5b2; --line: #2b333d; --line-2: #232a33; --track: #2a323c;
+    --accent: #8fa9f0; --accent-soft: #212c45; --accent-fg: #0f1730; --time: #e0a84a;
+    --ok: #7cc79a; --ok-bg: #18291f; --warn: #e5b25a; --warn-bg: #2e2412; --err: #f08b80; --err-bg: #331b19;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12161b; --surface: #1a2027; --surface-2: #161b21; --fg: #e6eaf0; --muted: #9aa5b2; --line: #2b333d; --line-2: #232a33; --track: #2a323c;
+  --accent: #8fa9f0; --accent-soft: #212c45; --accent-fg: #0f1730; --time: #e0a84a;
+  --ok: #7cc79a; --ok-bg: #18291f; --warn: #e5b25a; --warn-bg: #2e2412; --err: #f08b80; --err-bg: #331b19;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { min-height: 100%; }
+body { background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 14.5px; line-height: 1.5; overflow-wrap: break-word; font-variant-numeric: tabular-nums; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--surface); }
+
+/* shell */
+.app { display: grid; grid-template-columns: 224px minmax(0, 1fr); min-height: 100vh; }
+.side { background: var(--surface); border-right: 1px solid var(--line); position: sticky; top: env(safe-area-inset-top, 0px); height: calc(100vh - env(safe-area-inset-top, 0px)); display: flex; flex-direction: column; gap: 20px; padding: 18px 12px 16px max(12px, env(safe-area-inset-left, 0px)); overflow-y: auto; }
+.logo { display: flex; gap: 10px; align-items: center; padding: 0 8px; min-width: 0; }
+.logo .mark { flex: none; width: 30px; height: 30px; border-radius: 7px; background: var(--accent); color: var(--accent-fg); display: grid; place-content: center; }
+.logo .mark svg { width: 18px; height: 18px; }
+.logo b { font-weight: 700; font-size: 15px; line-height: 1.15; display: block; }
+.logo small { display: block; font-size: 12px; color: var(--muted); }
+.nav { display: grid; gap: 2px; }
+.nav a { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 6px; color: var(--muted); text-decoration: none; font-weight: 500; font-size: 14.5px; min-width: 0; }
+.nav a svg { flex: none; width: 18px; height: 18px; }
+.nav a span.lbl { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nav a:hover { color: var(--fg); background: var(--surface-2); }
+.nav a[aria-current="page"] { color: var(--accent); background: var(--accent-soft); font-weight: 600; }
+.nav .count { flex: none; font-size: 12px; font-weight: 700; padding: 0 7px; border-radius: 999px; background: var(--warn-bg); color: var(--warn); }
+.side-foot { margin-top: auto; display: grid; gap: 4px; padding: 12px 10px 0; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--muted); }
+.side-foot b { color: var(--fg); font-size: 13px; font-weight: 600; display: flex; gap: 8px; align-items: center; }
+.side-foot b svg { width: 15px; height: 15px; flex: none; }
+
+.main { min-width: 0; display: flex; flex-direction: column; }
+.topbar { background: var(--surface); border-bottom: 1px solid var(--line); }
+.topbar .in { display: flex; gap: 12px 16px; align-items: center; flex-wrap: wrap; padding-block: 16px; }
+.vt { display: grid; gap: 2px; min-width: 0; flex: 1 1 260px; }
+.vt h1 { font-weight: 700; font-size: 22px; line-height: 1.25; margin: 0; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vt small { font-size: 13.5px; color: var(--muted); }
+.grantpick { display: flex; gap: 8px; align-items: center; min-width: 0; flex: 0 1 auto; max-width: 100%; }
+.grantpick select { font-weight: 600; max-width: 300px; width: 100%; min-width: 0; text-overflow: ellipsis; }
+.in { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); width: 100%; max-width: 1160px; margin: 0 auto; }
+.content { padding-block: 20px 56px; display: grid; gap: 16px; }
+
+.view { display: grid; gap: 16px; min-width: 0; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 18px 20px; display: grid; gap: 12px; min-width: 0; }
+.card-h { display: flex; gap: 10px 14px; align-items: center; justify-content: space-between; flex-wrap: wrap; min-width: 0; }
+h2 { font-weight: 600; font-size: 16px; margin: 0; min-width: 0; }
+.sub { font-size: 13.5px; color: var(--muted); margin: 0; max-width: 72ch; }
+
+/* overview: grant header + period by months */
+.gh { display: grid; gap: 14px; }
+.gh-title { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; justify-content: space-between; min-width: 0; }
+.gh-title h2 { font-size: 20px; font-weight: 700; letter-spacing: -.01em; }
+.gh-meta { font-size: 13.5px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 2px 18px; }
+.gh-meta b { color: var(--fg); font-weight: 600; }
+.months { display: grid; grid-template-columns: repeat(var(--m), minmax(0, 1fr)); gap: 3px; }
+.months span { height: 26px; border-radius: 3px; background: var(--track); display: grid; place-content: center; font-size: 11.5px; color: var(--muted); overflow: hidden; white-space: nowrap; }
+.months span.past { background: color-mix(in srgb, var(--accent) 22%, var(--surface)); color: var(--fg); }
+.months span.now { background: var(--accent); color: var(--accent-fg); font-weight: 600; }
+.months-cap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; color: var(--muted); }
+.months-cap b { color: var(--fg); font-weight: 600; }
+
+.sum { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+.sum > div { padding: 14px 18px; display: grid; gap: 2px; min-width: 0; border-left: 1px solid var(--line); }
+.sum > div:first-child { border-left: 0; }
+.sum span { font-size: 13px; color: var(--muted); }
+.sum b { font-size: clamp(18px, 2vw, 22px); font-weight: 700; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sum small { font-size: 12.5px; color: var(--muted); }
+.sum .neg { color: var(--err); }
+
+.next { display: flex; gap: 12px 16px; align-items: center; flex-wrap: wrap; padding: 14px 18px; border-radius: 8px; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); }
+.next.warn { border-left-color: var(--warn); }
+.next div { flex: 1 1 240px; min-width: 0; display: grid; gap: 1px; }
+.next b { font-weight: 600; }
+.next span { font-size: 13.5px; color: var(--muted); }
+
+/* tables */
+.tablebox { overflow-x: auto; max-width: 100%; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line-2); vertical-align: middle; }
+th { font-weight: 600; font-size: 12.5px; color: var(--muted); background: var(--surface-2); border-bottom: 1px solid var(--line); white-space: nowrap; }
+td.num, th.num { text-align: right; white-space: nowrap; }
+td.num { font-weight: 500; }
+tbody tr:hover td { background: var(--surface-2); }
+tfoot td { font-weight: 700; border-top: 1px solid var(--line); border-bottom: 0; background: var(--surface-2); }
+.card > .tablebox { margin: 0 -20px; }
+.card > .tablebox table th:first-child, .card > .tablebox table td:first-child { padding-left: 20px; }
+.card > .tablebox table th:last-child, .card > .tablebox table td:last-child { padding-right: 20px; }
+table.kosh { min-width: 660px; }
+table.kosh td.name { min-width: 180px; }
+td.neg { color: var(--err); }
+.use { display: flex; align-items: center; gap: 10px; min-width: 150px; }
+.use .bar { flex: 1; }
+.use em { font-style: normal; font-weight: 600; min-width: 3.6ch; text-align: right; }
+.bar { position: relative; height: 8px; border-radius: 2px; background: var(--track); }
+.bar i { position: absolute; inset: 0 auto 0 0; border-radius: 2px; background: var(--accent); }
+.bar i.warn { background: var(--warn); } .bar i.err { background: var(--err); } .bar i.acc { background: var(--accent); }
+.bar .time { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--time); }
+.ledger-tbl { min-width: 780px; }
+td:nth-child(2) { max-width: 220px; }
+.ledger-tbl td:nth-child(3) { max-width: 300px; color: var(--muted); }
+td.date { white-space: nowrap; color: var(--muted); }
+tr.income td.num { color: var(--ok); }
+tr.excluded td { color: var(--muted); text-decoration: line-through; }
+tr.excluded td:nth-last-child(-n+2) { text-decoration: none; }
+td select { max-width: 230px; width: 100%; padding: 5px 8px; font-size: 13.5px; }
+.remember { font-size: 12.5px; color: var(--muted); display: flex; gap: 6px; align-items: center; margin-top: 4px; }
+.legend { font-size: 13px; color: var(--muted); margin: 0; display: flex; gap: 4px 18px; flex-wrap: wrap; }
+.legend i { display: inline-block; width: 14px; height: 8px; border-radius: 2px; margin-right: 6px; vertical-align: 0; }
+
+/* forms & buttons */
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; min-width: 0; }
+.row.center { align-items: center; }
+.formgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+.field { display: grid; gap: 4px; min-width: 0; }
+.field label { font-size: 13px; font-weight: 500; color: var(--muted); }
+.field input { width: 100%; }
+input[type="text"], input[type="date"], input[type="number"], select {
+  font: inherit; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 7px 10px; min-width: 0;
+}
+input:hover, select:hover { border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
+button, .filebtn {
+  font: inherit; font-weight: 600; border-radius: 6px; padding: 7px 14px; cursor: pointer; white-space: nowrap;
+  border: 1px solid var(--accent); background: var(--accent); color: var(--accent-fg); display: inline-flex; align-items: center; gap: 8px; text-decoration: none;
+}
+button svg, .filebtn svg { width: 16px; height: 16px; flex: none; }
+button:hover, .filebtn:hover { background: color-mix(in srgb, var(--accent) 88%, var(--fg)); }
+button.ghost, .filebtn.ghost { background: var(--surface); color: var(--fg); border-color: var(--line); }
+button.ghost:hover, .filebtn.ghost:hover { background: var(--surface-2); border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
+button.small, .filebtn.small { padding: 5px 10px; font-size: 13.5px; }
+button.icon { background: transparent; border-color: transparent; color: var(--muted); padding: 3px 7px; }
+button.icon:hover { color: var(--err); background: var(--err-bg); }
+button.danger { background: var(--err); border-color: var(--err); color: var(--surface); }
+button:focus-visible, select:focus-visible, input:focus-visible, .filebtn:focus-within, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.filebtn { position: relative; }
+.filebtn input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.source { font-weight: 600; min-width: 0; }
+.badge { flex: none; font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 4px; background: var(--warn-bg); color: var(--warn); }
+.stats { display: none; }
+input.money { width: 120px; text-align: right; font-weight: 600; }
+input.linename { width: 100%; min-width: 250px; font-weight: 500; background: transparent; border-color: transparent; padding-left: 0; text-overflow: ellipsis; }
+input.linename:hover, input.linename:focus { background: var(--surface); border-color: var(--line); padding-left: 8px; }
+.chip { display: inline-block; font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 4px; white-space: nowrap; }
+.chip.ok { background: var(--ok-bg); color: var(--ok); }
+.chip.warn { background: var(--warn-bg); color: var(--warn); }
+.chip.err { background: var(--err-bg); color: var(--err); }
+.chip.mute { background: var(--track); color: var(--muted); }
+a.lnk { color: var(--accent); font-weight: 600; text-decoration: none; }
+a.lnk:hover { text-decoration: underline; }
+
+/* alerts */
+.alerts { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+.alerts li { padding: 8px 0 8px 14px; border-left: 3px solid var(--muted); font-size: 14px; margin-bottom: 8px; }
+.alerts li:last-child { border-bottom: 0; margin-bottom: 0; }
+.alerts li.err { border-left-color: var(--err); }
+.alerts li.warn { border-left-color: var(--warn); }
+.alerts li.ok { border-left-color: var(--ok); }
+
+.filters { display: flex; gap: 2px; flex-wrap: wrap; background: var(--surface-2); border: 1px solid var(--line); padding: 3px; border-radius: 7px; max-width: 100%; }
+.filters button { background: transparent; color: var(--muted); border-color: transparent; padding: 4px 11px; font-size: 13.5px; font-weight: 500; border-radius: 5px; }
+.filters button:hover { color: var(--fg); background: transparent; }
+.filters button[aria-pressed="true"] { background: var(--surface); color: var(--fg); border-color: var(--line); font-weight: 600; }
+.upload { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; padding: 14px 18px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.upload > div { flex: 1 1 220px; min-width: 0; display: grid; gap: 1px; }
+.upload small { color: var(--muted); font-size: 13px; }
+
+.note { font-size: 13px; color: var(--muted); margin: 0; max-width: 78ch; }
+.toast { font-size: 13.5px; font-weight: 600; color: var(--ok); min-height: 1.2em; }
+.confirm { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 12px 14px; border-radius: 8px; background: var(--err-bg); color: var(--err); font-size: 14px; }
+.confirm span { flex: 1 1 220px; min-width: 0; }
+details summary { cursor: pointer; color: var(--accent); font-weight: 600; font-size: 14px; }
+.mapgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; margin-top: 10px; }
+.mapgrid select { width: 100%; }
+.report { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.report .card { align-content: start; }
+.fileic { width: 40px; height: 40px; border-radius: 8px; display: grid; place-content: center; background: var(--accent-soft); color: var(--accent); flex: none; }
+.fileic svg { width: 21px; height: 21px; }
+.sheetlist { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 14px; }
+
+/* v7: enterprise details — grouped nav, breadcrumbs, data freshness, grant status, monthly spend chart */
+.navlbl { font-size: 12px; color: var(--muted); padding: 14px 10px 4px; font-weight: 500; }
+.navlbl:first-child { padding-top: 0; }
+.crumbs { display: flex; gap: 6px; align-items: center; font-size: 13px; color: var(--muted); min-width: 0; white-space: nowrap; }
+.crumbs a { color: var(--muted); text-decoration: none; }
+.crumbs a:hover { color: var(--accent); }
+.crumbs span:last-child { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.fresh { font-size: 13px; color: var(--muted); white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+.fresh::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--ok); flex: none; }
+.fresh:empty { display: none; }
+.gh-title .status { font-size: 12.5px; font-weight: 600; padding: 2px 9px; border-radius: 4px; background: var(--ok-bg); color: var(--ok); }
+.gh-title .status.off { background: var(--track); color: var(--muted); }
+.gh-title > div { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; min-width: 0; }
+.grid2 { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.legend i.dash { width: 16px; height: 0; border-top: 2px dashed var(--muted); border-radius: 0; vertical-align: 3px; }
+.mchart { position: relative; display: grid; grid-template-columns: repeat(var(--m), minmax(0, 1fr)); gap: 6px; height: 190px; align-items: end; padding-bottom: 22px; }
+.mchart .col { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; min-width: 0; }
+.mchart .col i { display: block; background: var(--accent); border-radius: 2px 2px 0 0; min-height: 1px; }
+.mchart .col i.over { background: var(--warn); }
+.mchart .col.future i { background: var(--track); }
+.mchart .col span { position: absolute; left: 0; right: 0; bottom: -20px; text-align: center; font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; }
+.mchart .col.now span { color: var(--fg); font-weight: 600; }
+.mchart .plan { position: absolute; left: 0; right: 0; border-top: 2px dashed color-mix(in srgb, var(--muted) 70%, transparent); pointer-events: none; }
+.mchart .plan b { position: absolute; right: 0; top: -20px; font-size: 11.5px; font-weight: 500; color: var(--muted); background: var(--surface); padding: 0 4px; }
+.mchart-cap { font-size: 13px; color: var(--muted); margin: 0; }
+.mchart-cap b { color: var(--fg); font-weight: 600; }
+th { position: sticky; top: 0; }
+.vt { flex: 1 1 200px; }
+.vtrow { display: flex; gap: 4px 14px; align-items: baseline; flex-wrap: wrap; min-width: 0; }
+.vtrow h1 { min-width: 0; }
+.grantpick select { max-width: 230px; }
+.topbar .in { gap: 10px 12px; }
+@media (max-width: 1000px) { .grid2 { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 860px) { .navlbl { display: none; } }
+@media (max-width: 480px) { .topbar #topExport { display: none; } .mchart { gap: 3px; } .mchart .col span { font-size: 9.5px; } }
+
+@media (prefers-reduced-motion: no-preference) { .bar i { transition: width .4s ease; } }
+
+@media (max-width: 1000px) {
+  .sum { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sum > div:nth-child(3) { border-left: 0; }
+  .sum > div:nth-child(n+3) { border-top: 1px solid var(--line); }
+}
+@media (max-width: 860px) {
+  .app { grid-template-columns: minmax(0, 1fr); }
+  .side { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 25; height: auto; flex-direction: row; align-items: center; gap: 8px; padding: 6px max(10px, env(safe-area-inset-right, 0px)) 0 max(10px, env(safe-area-inset-left, 0px)); overflow: visible; border-right: 0; border-bottom: 1px solid var(--line); }
+  .logo { padding: 0 0 6px; }
+  .logo div { display: none; }
+  .nav { display: flex; gap: 0; overflow-x: auto; scrollbar-width: none; min-width: 0; flex: 1; }
+  .nav::-webkit-scrollbar { display: none; }
+  .nav a { flex: none; padding: 9px 10px 11px; gap: 7px; font-size: 14px; border-radius: 0; border-bottom: 2px solid transparent; }
+  .nav a[aria-current="page"] { background: transparent; border-bottom-color: var(--accent); }
+  .side-foot { display: none; }
+}
+@media (max-width: 480px) {
+  .nav a svg { display: none; }
+  .months span { font-size: 9.5px; height: 22px; }
+  .months { gap: 2px; }
+  .vt h1 { font-size: 20px; }
+  .grantpick { width: 100%; }
+  .grantpick select { max-width: none; }
+  .topbar .filebtn { width: 100%; justify-content: center; }
+  .sum > div { padding: 12px 14px; }
+  .card { padding: 16px; }
+  .card > .tablebox { margin: 0 -16px; }
+  .card > .tablebox table th:first-child, .card > .tablebox table td:first-child { padding-left: 16px; }
+  .card > .tablebox table th:last-child, .card > .tablebox table td:last-child { padding-right: 16px; }
+}
+</style>
+
+<div class="app">
+  <aside class="side" aria-label="Меню">
+    <a class="logo" href="./" title="На головну" style="color:inherit;text-decoration:none">
+      <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9"></path><path d="M10 19V5"></path><path d="M16 19v-7"></path><path d="M21 19H3"></path></svg></span>
+      <div><b>Грантовий облік</b><small>BusinessFlow</small></div>
+    </a>
+    <nav class="nav">
+      <span class="navlbl">Облік</span>
+      <a href="#overview" data-view="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 3v9l6 4"></path></svg><span class="lbl">Огляд</span></a>
+      <a href="#budget" data-view="budget"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16"></path><path d="M4 12h10"></path><path d="M4 18h13"></path></svg><span class="lbl">Бюджет</span></a>
+      <a href="#payments" data-view="payments"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M3 10h18"></path><path d="M7 15h4"></path></svg><span class="lbl">Платежі</span><span class="count" id="navUn" hidden></span></a>
+      <span class="navlbl">Документи</span>
+      <a href="#reports" data-view="reports"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5"></path><path d="M9 13h6"></path><path d="M9 17h4"></path></svg><span class="lbl">Звіти</span></a>
+      <span class="navlbl">Налаштування</span>
+      <a href="#grant" data-view="grant"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"></path><path d="M9 12l2 2 4-4"></path></svg><span class="lbl">Грант</span></a>
+    </nav>
+    <div class="side-foot">
+      <b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>Дані у вас</b>
+      <span>Виписки обробляються в браузері й не відправляються на сервер.</span>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="in">
+        <div class="vt"><div class="crumbs"><a href="#grant">Гранти</a><span aria-hidden="true">/</span><span id="crumbGrant"></span></div><div class="vtrow"><h1 id="vtTitle">Огляд</h1><span class="fresh" id="fresh"></span></div><small id="vtSmall" hidden></small></div>
+        <div class="grantpick">
+          <select id="grantSel" aria-label="Обрати грант"></select>
+          <span class="badge" id="demoBadge" hidden>приклад</span>
+        </div>
+        <button type="button" class="ghost" id="topExport"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5"></path><path d="M9 13l2 2 4-4"></path></svg>Звіт Excel</button>
+        <label class="filebtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"></path><path d="M7 9l5-5 5 5"></path><path d="M5 20h14"></path></svg>Завантажити виписку<input id="file" type="file" accept=".xlsx,.xls,.csv"></label>
+      </div>
+    </div>
+
+    <div class="content in">
+      <div class="confirm-wrap" id="confirmBox" hidden></div>
+
+      <section class="view" id="v-overview" data-view="overview" aria-label="Огляд">
+        <div class="card gh" id="grantHead"></div>
+        <div class="sum" id="overview"></div>
+        <div class="next" id="nextStep"></div>
+        <div class="grid2">
+          <div class="card">
+            <div class="card-h"><h2>Витрати по місяцях</h2><span class="legend"><span><i style="background:var(--accent)"></i>факт</span><span><i class="dash"></i>рівномірний план</span></span></div>
+            <div class="mchart" id="mchart"></div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h2>Потребує уваги</h2><span class="chip mute" id="alertCount"></span></div>
+            <ul class="alerts" id="alerts"></ul>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h"><h2>Кошторис: план і факт</h2><a class="lnk" href="#budget">Змінити бюджет</a></div>
+          <p class="legend"><span><i style="background:var(--accent)"></i>використано статті</span><span><i style="background:var(--time);width:3px"></i>минуло строку гранту</span></p>
+          <div class="tablebox"><table class="kosh" id="koshTbl"></table></div>
+        </div>
+      </section>
+
+      <section class="view" id="v-budget" data-view="budget" aria-label="Бюджет" hidden>
+        <div class="card">
+          <div class="card-h">
+            <h2>Статті бюджету</h2>
+            <button type="button" class="ghost small" id="addLine">Додати статтю</button>
+          </div>
+          <p class="sub">Назву і план статті можна змінити просто в таблиці. Якщо смуга помітно правіше жовтої риски, гроші на статтю закінчаться раніше за проєкт.</p>
+          <div class="tablebox"><table class="kosh" id="budget"></table></div>
+        </div>
+      </section>
+
+      <section class="view" id="v-payments" data-view="payments" aria-label="Платежі" hidden>
+        <div class="upload">
+          <span class="fileic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M3 10h18"></path><path d="M7 15h4"></path></svg></span>
+          <div><span class="source" id="source"></span><small>Excel або CSV з ПриватБанку, monobank та інших банків. Повтори пропускаються автоматично.</small></div>
+        </div>
+        <details id="mapBox" class="card" hidden>
+          <summary>Колонки останньої виписки (знайдені автоматично, можна змінити)</summary>
+          <div class="mapgrid" id="mapgrid"></div>
+        </details>
+        <div class="card">
+          <div class="card-h">
+            <h2>Платежі з виписки</h2>
+            <div class="filters" id="filters">
+              <button type="button" data-f="all" aria-pressed="false">Усі</button>
+              <button type="button" data-f="un" aria-pressed="true">Нерозподілені</button>
+              <button type="button" data-f="out" aria-pressed="false">Витрати</button>
+              <button type="button" data-f="in" aria-pressed="false">Надходження</button>
+              <button type="button" data-f="x" aria-pressed="false">Не з гранту</button>
+            </div>
+          </div>
+          <div class="tablebox"><table class="ledger-tbl" id="ledger"></table></div>
+        </div>
+      </section>
+
+      <section class="view" id="v-reports" data-view="reports" aria-label="Звіти" hidden>
+        <div class="report">
+          <div class="card">
+            <div class="fileic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5"></path><path d="M9 13l2 2 4-4"></path></svg></div>
+            <h2>Звіт донору</h2>
+            <p class="sub">Excel-файл, готовий до перевірки донором.</p>
+            <ul class="sheetlist"><li>Фінансовий звіт: бюджет, факт, залишок</li><li>Реєстр витрат по кожному платежу</li></ul>
+            <div><button type="button" id="export">Сформувати звіт (Excel)</button></div>
+          </div>
+          <div class="card">
+            <div class="fileic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"></path><path d="M7 10l5 5 5-5"></path><path d="M5 21h14"></path></svg></div>
+            <h2>Резервна копія</h2>
+            <p class="sub">Один файл з усіма грантами, правилами й операціями. Відкривається на будь-якому комп'ютері.</p>
+            <div class="row center">
+              <button type="button" class="ghost" id="backup">Зберегти копію</button>
+              <label class="filebtn ghost">Відновити<input id="restore" type="file" accept=".json"></label>
+            </div>
+          </div>
+        </div>
+        <span class="toast" id="toast" role="status"></span>
+        <p class="note" id="storeNote"></p>
+      </section>
+
+      <section class="view" id="v-grant" data-view="grant" aria-label="Грант" hidden>
+        <div class="card">
+          <div class="card-h">
+            <h2>Дані гранту</h2>
+            <div class="row center">
+              <button type="button" class="ghost small" id="newGrant">Новий грант</button>
+              <button type="button" class="ghost small" id="delGrant">Видалити грант</button>
+            </div>
+          </div>
+          <div class="formgrid">
+            <div class="field"><label for="gName">Назва проєкту</label><input id="gName" type="text"></div>
+            <div class="field"><label for="gDonor">Донор</label><input id="gDonor" type="text"></div>
+            <div class="field"><label for="gNo">Угода №</label><input id="gNo" type="text"></div>
+            <div class="field"><label for="gStart">Початок</label><input id="gStart" type="date"></div>
+            <div class="field"><label for="gEnd">Кінець</label><input id="gEnd" type="date"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h"><h2>Правила розподілу</h2></div>
+          <p class="sub">Ключові слова для кожної статті. Програма шукає їх у назві контрагента та призначенні платежу.</p>
+          <div id="rules" style="display:grid;gap:12px"></div>
+        </div>
+        <details id="howto" hidden></details>
+        <div class="stats" id="stats"></div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  const STORE_KEY = "bf-grant-tracker-v1";
+
+  const SAMPLE_TX = [
+    ["2026-06-05", 260000, "БФ «Демо-Донор»", "Перший транш за грантовою угодою №GR-2026/14"],
+    ["2026-06-10", -20000, "Петренко Олена Іванівна", "Заробітна плата координатора проєкту за червень"],
+    ["2026-06-12", -9500, "ФОП Коваль Андрій Петрович", "Оренда офісного приміщення за червень згідно договору №12"],
+    ["2026-06-18", -42000, "ТОВ «Техноцентр»", "Оплата за ноутбук Lenovo ThinkPad, рах. №341"],
+    ["2026-06-30", -150, "АТ КБ «ПриватБанк»", "Комісія банку за РКО за червень"],
+    ["2026-07-10", -20000, "Петренко Олена Іванівна", "Заробітна плата координатора проєкту за липень"],
+    ["2026-07-11", -9500, "ФОП Коваль Андрій Петрович", "Оренда офісного приміщення за липень згідно договору №12"],
+    ["2026-07-14", -8000, "ТОВ «Зал Конгрес»", "Оренда залу для тренінгу 15.07"],
+    ["2026-07-15", -4500, "ФОП Мельник Ірина Олегівна", "Кава-брейк для учасників тренінгу 15.07"],
+    ["2026-07-16", -12000, "ФОП Шевчук Дмитро Васильович", "Послуги тренера, тренінг «Лідерство», акт №5"],
+    ["2026-07-20", -3200, "ТОВ «Друкарня Плюс»", "Друк роздаткових матеріалів для тренінгу"],
+    ["2026-07-31", -150, "АТ КБ «ПриватБанк»", "Комісія банку за РКО за липень"],
+    ["2026-08-10", -20000, "Петренко Олена Іванівна", "Заробітна плата координатора проєкту за серпень"],
+    ["2026-08-12", -9500, "ФОП Коваль Андрій Петрович", "Оренда офісного приміщення за серпень згідно договору №12"],
+    ["2026-08-19", -26500, "ТОВ «Техноцентр»", "Проектор Epson, рах. №377"],
+    ["2026-08-25", -450, "ПрАТ «Київстар»", "Мобільний зв'язок, рахунок за серпень"],
+    ["2026-08-31", -150, "АТ КБ «ПриватБанк»", "Комісія банку за РКО за серпень"],
+    ["2026-09-10", -20000, "Петренко Олена Іванівна", "Заробітна плата координатора проєкту за вересень"],
+    ["2026-09-11", -9500, "ФОП Коваль Андрій Петрович", "Оренда офісного приміщення за вересень згідно договору №12"],
+    ["2026-09-17", -14200, "ТОВ «Розетка.УА»", "Оплата замовлення 455123: МФУ Canon"],
+    ["2026-09-22", -6000, "ФОП Бондар Олег Миколайович", "Оплата послуг згідно рахунку №88"],
+    ["2026-09-24", -320, "ТОВ «Нова Пошта»", "Доставка вантажу, ЕН 20450012345678"],
+    ["2026-09-30", -150, "АТ КБ «ПриватБанк»", "Комісія банку за РКО за вересень"],
+    ["2026-10-02", 156000, "БФ «Демо-Донор»", "Другий транш за грантовою угодою №GR-2026/14"],
+    ["2026-10-10", -20000, "Петренко Олена Іванівна", "Заробітна плата координатора проєкту за жовтень"],
+    ["2026-10-12", -9500, "ФОП Коваль Андрій Петрович", "Оренда офісного приміщення за жовтень згідно договору №12"],
+    ["2026-10-15", -9000, "ТОВ «Зал Конгрес»", "Оренда залу для тренінгу 16.10"],
+    ["2026-10-16", -12000, "ФОП Шевчук Дмитро Васильович", "Послуги тренера, тренінг «Проєктний менеджмент», акт №9"],
+    ["2026-10-16", -5200, "ФОП Мельник Ірина Олегівна", "Кава-брейк для учасників тренінгу 16.10"],
+    ["2026-10-20", -15000, "ГО «Молодіжні лідери громади»", "Повернення поворотної фінансової допомоги, власні кошти"],
+    ["2026-10-25", -450, "ПрАТ «Київстар»", "Мобільний зв'язок, рахунок за жовтень"],
+    ["2026-10-31", -150, "АТ КБ «ПриватБанк»", "Комісія банку за РКО за жовтень"],
+    ["2026-11-10", -20000, "Петренко Олена Іванівна", "Заробітна плата координатора проєкту за листопад"],
+    ["2026-11-11", -9500, "ФОП Коваль Андрій Петрович", "Оренда офісного приміщення за листопад згідно договору №12"],
+    ["2026-11-20", -1850, "ФОП Бондар Олег Миколайович", "Канцтовари згідно накладної №102"]
+  ];
+
+  const uid = () => Math.random().toString(36).slice(2, 10);
+
+  function sampleGrant() {
+    return {
+      id: "demo", demo: true,
+      name: "Молодіжні лідери громади", donor: "БФ «Демо-Донор»", no: "GR-2026/14", start: "2026-06-01", end: "2027-05-31",
+      lines: [
+        { id: "b1", name: "1. Заробітна плата координатора", amount: 240000, kw: ["заробітна плата", "зарплата"] },
+        { id: "b2", name: "2. Оренда офісу", amount: 60000, kw: ["оренда офіс"] },
+        { id: "b3", name: "3. Обладнання", amount: 80000, kw: ["ноутбук", "проектор", "мфу", "техноцентр"] },
+        { id: "b4", name: "4. Тренінги для молоді", amount: 120000, kw: ["тренінг", "кава-брейк", "тренер", "роздатков"] },
+        { id: "b5", name: "5. Адміністративні витрати", amount: 20000, kw: ["зв'язок", "комісія банку", "канцтовар"] }
+      ],
+      tx: SAMPLE_TX.map((r, i) => ({ id: "s" + i, date: r[0], amount: r[1], counterparty: r[2], purpose: r[3], manual: null })),
+      source: "Приклад виписки (демо-дані)"
+    };
+  }
+
+  function blankGrant() {
+    const y = new Date().getFullYear();
+    return {
+      id: uid(), demo: false, name: "Новий грант", donor: "", no: "", start: `${y}-01-01`, end: `${y}-12-31`,
+      lines: [{ id: uid(), name: "1. Стаття бюджету", amount: 0, kw: [] }], tx: [], source: ""
+    };
+  }
+
+  // ---------- state & storage ----------
+  let state = null;
+  let storageOk = true;
+
+  function load() {
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      if (raw) {
+        const s = JSON.parse(raw);
+        if (s && Array.isArray(s.grants) && s.grants.length) return s;
+      }
+    } catch (e) { storageOk = false; }
+    return { version: 1, activeId: "demo", grants: [sampleGrant()] };
+  }
+
+  let saveTimer = null;
+  function save() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); storageOk = true; }
+      catch (e) { storageOk = false; }
+      renderStoreNote();
+    }, 250);
+  }
+
+  const G = () => state.grants.find((g) => g.id === state.activeId) || state.grants[0];
+
+  // ---------- helpers ----------
+  const $ = (id) => document.getElementById(id);
+  const norm = (s) => String(s == null ? "" : s).replace(/ /g, " ").trim();
+  const low = (s) => norm(s).toLowerCase().replace(/[’ʼ`]/g, "'");
+  const money = (n) => (Math.round(n * 100) / 100).toLocaleString("uk-UA", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+  const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  const fmtDate = (iso) => { if (!iso) return ""; const [y, m, d] = iso.split("-"); return `${d}.${m}.${y}`; };
+  let filter = "un";
+
+  function toast(m) { $("toast").textContent = m; setTimeout(() => { if ($("toast").textContent === m) $("toast").textContent = ""; }, 4500); }
+
+  // ---------- classification ----------
+  function classify(g, t) {
+    if (t.manual === "x") return { line: null, how: "excluded" };
+    if (t.amount > 0) return { line: null, how: "income" };
+    if (t.manual && g.lines.some((l) => l.id === t.manual)) return { line: t.manual, how: "manual" };
+    const hay = low(t.counterparty + " " + t.purpose);
+    for (const l of g.lines) if (l.kw.some((k) => k && hay.includes(low(k)))) return { line: l.id, how: "auto" };
+    return { line: null, how: "none" };
+  }
+
+  function totals(g) {
+    const spent = {};
+    g.lines.forEach((l) => (spent[l.id] = 0));
+    let income = 0, out = 0, unassigned = 0, unCount = 0, outCount = 0;
+    for (const t of g.tx) {
+      const c = classify(g, t);
+      t._line = c.line; t._how = c.how;
+      if (c.how === "excluded") continue;
+      if (t.amount > 0) { income += t.amount; continue; }
+      outCount++; out += -t.amount;
+      if (c.line) spent[c.line] += -t.amount; else { unassigned += -t.amount; unCount++; }
+    }
+    return { spent, income, out, unassigned, unCount, outCount };
+  }
+
+  function period(g) {
+    const s = new Date(g.start), e = new Date(g.end);
+    const last = g.tx.length ? new Date(g.tx.reduce((m, t) => (t.date > m ? t.date : m), g.tx[0].date)) : new Date();
+    const pct = e > s ? Math.min(1, Math.max(0, (last - s) / (e - s))) : 0;
+    return { pct, last };
+  }
+
+  // ---------- render ----------
+  function render() {
+    const g = G();
+    // switcher
+    $("grantSel").innerHTML = state.grants.map((x) => `<option value="${esc(x.id)}"${x.id === g.id ? " selected" : ""}>${esc(x.name || "Без назви")}${x.demo ? " (приклад)" : ""}</option>`).join("");
+    $("demoBadge").hidden = !g.demo;
+    $("gName").value = g.name; $("gDonor").value = g.donor; $("gNo").value = g.no; $("gStart").value = g.start; $("gEnd").value = g.end;
+    $("source").textContent = g.source ? `${g.source}, ${g.tx.length} операцій` : "Виписку ще не завантажено";
+
+    const T = totals(g), P = period(g);
+    const totalBudget = g.lines.reduce((s, l) => s + l.amount, 0);
+    const spentPct = totalBudget ? Math.min(100, (T.out / totalBudget) * 100) : 0;
+    const MON = ["Січ", "Лют", "Бер", "Кві", "Тра", "Чер", "Лип", "Сер", "Вер", "Жов", "Лис", "Гру"];
+    const sd = new Date(g.start), ed = new Date(g.end);
+    let months = [];
+    if (!isNaN(sd) && !isNaN(ed) && ed > sd) {
+      const d = new Date(sd.getFullYear(), sd.getMonth(), 1);
+      while (d <= ed && months.length < 36) { months.push(new Date(d)); d.setMonth(d.getMonth() + 1); }
+    }
+    const ref = P.last, refKey = ref.getFullYear() * 12 + ref.getMonth();
+    const curIdx = months.findIndex((m) => m.getFullYear() * 12 + m.getMonth() === refKey);
+    const monthCells = months.map((m, i) => {
+      const k = m.getFullYear() * 12 + m.getMonth();
+      return `<span class="${k < refKey ? "past" : k === refKey ? "now" : ""}" title="${MON[m.getMonth()]} ${m.getFullYear()}">${months.length > 18 ? "" : MON[m.getMonth()]}</span>`;
+    }).join("");
+    const left = months.length && curIdx >= 0 ? months.length - curIdx - 1 : null;
+    const now = new Date(), gs = new Date(g.start), ge = new Date(g.end);
+    const gstat = now < gs ? ["Ще не почався", 0] : now > ge ? ["Завершено", 0] : ["Активний", 1];
+    $("crumbGrant").textContent = g.name || "Без назви";
+    $("fresh").textContent = g.tx.length ? `Виписка по ${fmtDate(P.last.toISOString().slice(0, 10))}` : "";
+    // monthly spend chart
+    const spentBy = {};
+    for (const t of g.tx) if (t.amount < 0 && (t._how === "auto" || t._how === "manual")) { const k = t.date.slice(0, 7); spentBy[k] = (spentBy[k] || 0) - t.amount; }
+    const planM = months.length ? totalBudget / months.length : 0;
+    const vals = months.map((m) => spentBy[`${m.getFullYear()}-${String(m.getMonth() + 1).padStart(2, "0")}`] || 0);
+    const maxV = Math.max(planM * 1.25, ...vals, 1);
+    const avg = curIdx >= 0 ? vals.slice(0, curIdx + 1).reduce((a, b) => a + b, 0) / (curIdx + 1) : 0;
+    $("mchart").style.setProperty("--m", months.length || 1);
+    $("mchart").innerHTML = months.map((m, i) => {
+      const v = vals[i], cls = i > curIdx && curIdx >= 0 ? "future" : i === curIdx ? "now" : "";
+      return `<div class="col ${cls}" title="${MON[m.getMonth()]} ${m.getFullYear()}: ${money(v)} грн"><i class="${v > planM * 1.5 ? "over" : ""}" style="height:${(v / maxV) * 100}%"></i><span>${MON[m.getMonth()]}</span></div>`;
+    }).join("") + (planM ? `<div class="plan" style="bottom:calc(22px + ${(planM / maxV) * 100}% * (168 / 190))"><b>${money(Math.round(planM))}</b></div>` : "");
+    $("mchart").insertAdjacentHTML("afterend", "");
+    const cap = $("mchart").nextElementSibling;
+    const capHtml = curIdx >= 0 ? `У середньому <b>${money(Math.round(avg))} грн</b> на місяць при плані <b>${money(Math.round(planM))} грн</b>.` : "";
+    if (cap && cap.classList.contains("mchart-cap")) cap.innerHTML = capHtml; else $("mchart").insertAdjacentHTML("afterend", `<p class="mchart-cap">${capHtml}</p>`);
+    $("grantHead").innerHTML =
+      `<div class="gh-title"><div><h2>${esc(g.name || "Без назви")}</h2><span class="status${gstat[1] ? "" : " off"}">${gstat[0]}</span></div></div>` +
+      `<div class="gh-meta"><span>Донор: <b>${esc(g.donor || "не вказаний")}</b></span>${g.no ? `<span>Угода <b>№${esc(g.no)}</b></span>` : ""}<span>Строк: <b>${g.start ? fmtDate(g.start) : "?"} – ${g.end ? fmtDate(g.end) : "?"}</b></span></div>` +
+      (months.length ? `<div class="months" style="--m:${months.length}" role="img" aria-label="Місяць ${curIdx + 1} з ${months.length}">${monthCells}</div>` +
+        `<div class="months-cap"><span>${curIdx >= 0 ? `Зараз <b>${curIdx + 1}-й місяць з ${months.length}</b>` : `Усього <b>${months.length} міс.</b>`}</span>${left !== null ? `<span>До кінця гранту: <b>${left} міс.</b></span>` : ""}</div>` : "");
+    const rest = T.income - T.out;
+    $("overview").innerHTML = [
+      ["Бюджет за угодою", money(totalBudget), ""],
+      ["Отримано від донора", money(T.income), totalBudget ? `${((T.income / totalBudget) * 100).toFixed(0)}% бюджету` : ""],
+      ["Витрачено", money(T.out), totalBudget ? `${spentPct.toFixed(0)}% бюджету` : ""],
+      ["Залишок на рахунку", money(rest), "отримано мінус витрачено", rest < 0 ? "neg" : ""]
+    ].map(([a, b, c, n]) => `<div><span>${a}</span><b class="${n || ""}" title="${b} грн">${b} грн</b><small>${c || "&nbsp;"}</small></div>`).join("");
+    const overs = g.lines.filter((l) => T.spent[l.id] > l.amount).length;
+    const nx = !g.tx.length ? ["Завантажте першу виписку", "Excel або CSV з банку. Програма сама знайде дату, суму й призначення.", "#payments", "Відкрити платежі", 0]
+      : T.unCount ? [`${T.unCount} платеж(і) без статті на ${money(T.unassigned)} грн`, "Оберіть статтю для кожного. Програма запам'ятає контрагента на наступний раз.", "#payments", "Розподілити платежі", 1]
+      : overs ? [`Перевитрата у ${overs} статт${overs === 1 ? "і" : "ях"}`, "Погодьте з донором перерозподіл або перенесіть витрату.", "#budget", "Відкрити бюджет", 1]
+      : ["Усі платежі розподілені", "Можна формувати фінансовий звіт для донора.", "#reports", "Сформувати звіт", 0];
+    $("nextStep").className = "next" + (nx[4] ? " warn" : "");
+    $("nextStep").innerHTML = `<div><b>${esc(nx[0])}</b><span>${esc(nx[1])}</span></div><a class="filebtn" href="${nx[2]}">${nx[3]}</a>`;
+    $("navUn").textContent = T.unCount; $("navUn").hidden = !T.unCount;
+
+    renderBudget(g, T, P, totalBudget);
+    renderAlerts(g, T, P);
+    renderLedger(g);
+    renderRules(g);
+    renderStoreNote();
+  }
+
+  function lineRows(g, T, P, editable) {
+    const timePct = P.pct * 100;
+    let rows = "";
+    for (const l of g.lines) {
+      const sp = T.spent[l.id], rest = l.amount - sp;
+      const pct = l.amount ? (sp / l.amount) * 100 : (sp > 0 ? 999 : 0);
+      const st = pct > 100 ? ["err", "Перевитрата"] : pct >= 90 || pct - timePct > 30 ? ["warn", "Увага"] : ["ok", "У межах"];
+      const use = `<div class="use"><div class="bar" title="${Math.min(pct, 999).toFixed(0)}% статті, ${timePct.toFixed(0)}% строку"><i class="${st[0] === "ok" ? "acc" : st[0]}" style="width:${Math.min(100, pct)}%"></i><span class="time" style="left:${timePct}%"></span></div><em>${l.amount ? pct.toFixed(0) + "%" : "—"}</em></div>`;
+      rows += editable
+        ? `<tr><td class="name"><input class="linename" type="text" id="ln-${l.id}" value="${esc(l.name)}" aria-label="Назва статті"></td>` +
+          `<td class="num"><input class="money" type="number" min="0" step="100" id="amt-${l.id}" value="${l.amount}" aria-label="План статті, грн"></td>` +
+          `<td class="num">${money(sp)}</td><td class="num${rest < 0 ? " neg" : ""}">${money(rest)}</td><td>${use}</td><td><span class="chip ${st[0]}">${st[1]}</span></td>` +
+          `<td><button type="button" class="icon" data-del="${l.id}" aria-label="Видалити статтю ${esc(l.name)}" title="Видалити статтю">✕</button></td></tr>`
+        : `<tr><td class="name">${esc(l.name)}</td><td class="num">${money(l.amount)}</td><td class="num">${money(sp)}</td><td class="num${rest < 0 ? " neg" : ""}">${money(rest)}</td><td>${use}</td></tr>`;
+    }
+    return rows;
+  }
+
+  function renderBudget(g, T, P, totalBudget) {
+    const totalSpent = Object.values(T.spent).reduce((a, b) => a + b, 0);
+    const tPct = totalBudget ? (totalSpent / totalBudget) * 100 : 0;
+    const timePct = P.pct * 100;
+    const totUse = `<div class="use"><div class="bar"><i class="acc" style="width:${Math.min(100, tPct)}%"></i><span class="time" style="left:${timePct}%"></span></div><em>${totalBudget ? tPct.toFixed(0) + "%" : "—"}</em></div>`;
+    const tot = `<td>Разом</td><td class="num">${money(totalBudget)}</td><td class="num">${money(totalSpent)}</td><td class="num${totalBudget - totalSpent < 0 ? " neg" : ""}">${money(totalBudget - totalSpent)}</td><td>${totUse}</td>`;
+    const un = T.unCount ? `<tr><td colspan="5"><span class="chip warn">${T.unCount} платеж. без статті</span> на ${money(T.unassigned)} грн ще не враховані. <a class="lnk" href="#payments">Розподілити</a></td></tr>` : "";
+    $("koshTbl").innerHTML = `<thead><tr><th>Стаття</th><th class="num">План, грн</th><th class="num">Факт, грн</th><th class="num">Залишок, грн</th><th>Використано</th></tr></thead>` +
+      `<tbody>${lineRows(g, T, P, false)}${un}</tbody><tfoot><tr>${tot}</tr></tfoot>`;
+    $("budget").innerHTML = `<thead><tr><th>Стаття</th><th class="num">План, грн</th><th class="num">Факт, грн</th><th class="num">Залишок, грн</th><th>Використано</th><th>Стан</th><th><span hidden>Дії</span></th></tr></thead>` +
+      `<tbody>${lineRows(g, T, P, true)}</tbody><tfoot><tr>${tot}<td></td><td></td></tr></tfoot>`;
+    for (const l of g.lines) {
+      $("amt-" + l.id).addEventListener("change", (e) => { l.amount = Math.max(0, parseFloat(e.target.value) || 0); commit(); });
+      $("ln-" + l.id).addEventListener("change", (e) => { l.name = norm(e.target.value) || "Стаття"; commit(); });
+    }
+    $("budget").querySelectorAll("button[data-del]").forEach((b) => b.addEventListener("click", () => askDeleteLine(b.dataset.del)));
+  }
+
+  function renderAlerts(g, T, P) {
+    const timePct = P.pct * 100;
+    const alerts = [];
+    if (!g.tx.length) alerts.push(["warn", "Завантажте першу банківську виписку за цим грантом."]);
+    for (const l of g.lines) {
+      const sp = T.spent[l.id], pct = l.amount ? (sp / l.amount) * 100 : 0;
+      if (sp > l.amount) alerts.push(["err", `«${l.name}»: перевитрата ${money(sp - l.amount)} грн. Донор може не визнати цю суму. Погодьте перерозподіл між статтями або перенесіть витрату.`]);
+      else if (pct >= 90 && timePct < 80) alerts.push(["warn", `«${l.name}»: використано ${pct.toFixed(0)}%, а минуло лише ${timePct.toFixed(0)}% строку гранту. Грошей на цю статтю до кінця проєкту не вистачить.`]);
+      else if (pct - timePct > 30) alerts.push(["warn", `«${l.name}»: витрати йдуть швидше за план (${pct.toFixed(0)}% бюджету за ${timePct.toFixed(0)}% строку).`]);
+    }
+    if (T.unCount) alerts.push(["warn", `${T.unCount} платеж(і) на ${money(T.unassigned)} грн без статті. Оберіть статтю на екрані «Платежі», і програма запам'ятає контрагента.`]);
+    if (!alerts.length) alerts.push(["ok", "Усі платежі розподілені, перевитрат немає."]);
+    $("alertCount").textContent = alerts.filter((a) => a[0] !== "ok").length || "0";
+    $("alerts").innerHTML = alerts.map(([c, t]) => `<li class="${c}">${esc(t)}</li>`).join("");
+  }
+
+  function shortName(cp) {
+    return norm(cp).replace(/^(ФОП|ТОВ|ПрАТ|АТ|ПП|КП|ГО|БФ|БО)\s+/i, "").replace(/[«»"]/g, "").split(/\s+/).slice(0, 2).join(" ");
+  }
+
+  function renderLedger(g) {
+    const list = g.tx.filter((t) =>
+      filter === "all" || (filter === "in" && t._how === "income") || (filter === "out" && t.amount < 0 && t._how !== "excluded") ||
+      (filter === "un" && t._how === "none") || (filter === "x" && t._how === "excluded"));
+    const opts = (t) => `<option value="">— оберіть статтю —</option>` +
+      g.lines.map((l) => `<option value="${l.id}"${t._line === l.id ? " selected" : ""}>${esc(l.name)}</option>`).join("") +
+      `<option value="x"${t._how === "excluded" ? " selected" : ""}>Не з гранту</option>`;
+    const how = { auto: ["ok", "авто"], manual: ["mute", "вручну"], none: ["warn", "без статті"], income: ["ok", "надходження"], excluded: ["mute", "не з гранту"] };
+    const body = list.map((t) => {
+      const [c, l] = how[t._how];
+      const cell = t.amount > 0 && t._how !== "excluded"
+        ? `<select data-id="${t.id}" aria-label="Тип надходження"><option value="">Надходження за грантом</option><option value="x">Не з гранту</option></select>`
+        : `<select data-id="${t.id}" aria-label="Стаття для платежу ${esc(t.counterparty)}">${opts(t)}</select>` +
+          (t._how === "none" ? `<label class="remember"><input type="checkbox" id="rem-${t.id}" checked> запам'ятати «${esc(shortName(t.counterparty))}»</label>` : "");
+      return `<tr class="${t._how === "income" ? "income" : t._how === "excluded" ? "excluded" : ""}"><td class="date">${fmtDate(t.date)}</td><td>${esc(t.counterparty)}</td><td>${esc(t.purpose)}</td>` +
+        `<td class="num">${t.amount > 0 ? "+" : "−"}${money(Math.abs(t.amount))}</td><td>${cell}</td><td><span class="chip ${c}">${l}</span></td></tr>`;
+    }).join("");
+    const empty = { un: "Нерозподілених платежів немає.", x: "Немає платежів, позначених «Не з гранту»." }[filter] || "Немає платежів.";
+    $("ledger").innerHTML = `<thead><tr><th>Дата</th><th>Контрагент</th><th>Призначення платежу</th><th class="num">Сума, грн</th><th>Стаття</th><th>Як</th></tr></thead><tbody>${body || `<tr><td colspan="6">${empty}</td></tr>`}</tbody>`;
+    $("ledger").querySelectorAll("select[data-id]").forEach((s) => s.addEventListener("change", () => assign(s.dataset.id, s.value)));
+  }
+
+  function renderRules(g) {
+    $("rules").innerHTML = g.lines.map((l) => `<div class="field"><label for="kw-${l.id}">${esc(l.name)}</label><input class="kw" type="text" id="kw-${l.id}" value="${esc(l.kw.join(", "))}" placeholder="наприклад: оренда, ФОП Коваль"></div>`).join("") +
+      `<p class="note">Якщо в назві контрагента або призначенні платежу є одне з цих слів, платіж іде в цю статтю. Ручний вибір завжди важливіший за правило.</p>`;
+    g.lines.forEach((l) => $("kw-" + l.id).addEventListener("change", (e) => { l.kw = e.target.value.split(",").map((s) => low(s)).filter(Boolean); commit(); }));
+  }
+
+  function renderStoreNote() {
+    $("storeNote").textContent = storageOk
+      ? "Дані зберігаються автоматично лише в цьому браузері на цьому комп'ютері. Якщо очистити дані браузера, вони зникнуть, тому робіть резервну копію."
+      : "Цей браузер не дозволяє зберігати дані: після закриття сторінки все зникне. Збережіть резервну копію перед виходом.";
+  }
+
+  function commit() { save(); render(); }
+
+  // ---------- actions ----------
+  function assign(id, value) {
+    const g = G();
+    const t = g.tx.find((x) => x.id === id);
+    if (!t) return;
+    const rem = $("rem-" + id);
+    if (value && value !== "x" && rem && rem.checked) {
+      const l = g.lines.find((x) => x.id === value);
+      const key = low(shortName(t.counterparty));
+      if (l && key && !l.kw.includes(key)) l.kw.push(key);
+      if (l) toast(`Правило збережено: «${shortName(t.counterparty)}» → ${l.name}`);
+    }
+    t.manual = value || null;
+    commit();
+  }
+
+  function showConfirm(text, yesLabel, onYes) {
+    const box = $("confirmBox");
+    box.className = "confirm";
+    box.innerHTML = `<span>${esc(text)}</span><button type="button" class="danger small" id="cfYes">${esc(yesLabel)}</button><button type="button" class="ghost small" id="cfNo">Скасувати</button>`;
+    box.hidden = false;
+    $("cfYes").addEventListener("click", () => { box.hidden = true; onYes(); });
+    $("cfNo").addEventListener("click", () => { box.hidden = true; });
+    $("cfYes").focus();
+  }
+
+  function askDeleteLine(lineId) {
+    const g = G();
+    const l = g.lines.find((x) => x.id === lineId);
+    if (!l) return;
+    showConfirm(`Видалити статтю «${l.name}»? Платежі з неї стануть нерозподіленими.`, "Видалити статтю", () => {
+      g.lines = g.lines.filter((x) => x.id !== lineId);
+      g.tx.forEach((t) => { if (t.manual === lineId) t.manual = null; });
+      commit();
+    });
+    window.scrollTo({ top: $("confirmBox").getBoundingClientRect().top + window.scrollY - 20 });
+  }
+
+  $("addLine").addEventListener("click", () => {
+    const g = G();
+    g.lines.push({ id: uid(), name: `${g.lines.length + 1}. Нова стаття`, amount: 0, kw: [] });
+    commit();
+  });
+
+  $("grantSel").addEventListener("change", (e) => { state.activeId = e.target.value; lastImport = null; $("mapBox").hidden = true; commit(); });
+  $("newGrant").addEventListener("click", () => {
+    const g = blankGrant();
+    state.grants.push(g); state.activeId = g.id; lastImport = null; $("mapBox").hidden = true;
+    commit();
+    $("gName").focus(); $("gName").select();
+    toast("Грант створено. Заповніть назву, дати й статті бюджету.");
+  });
+  $("delGrant").addEventListener("click", () => {
+    const g = G();
+    showConfirm(`Видалити грант «${g.name}» разом з усіма операціями? Це не можна скасувати, якщо немає резервної копії.`, "Видалити грант", () => {
+      state.grants = state.grants.filter((x) => x.id !== g.id);
+      if (!state.grants.length) state.grants.push(blankGrant());
+      state.activeId = state.grants[0].id;
+      commit();
+      toast("Грант видалено.");
+    });
+  });
+
+  [["gName", "name"], ["gDonor", "donor"], ["gNo", "no"], ["gStart", "start"], ["gEnd", "end"]].forEach(([id, key]) =>
+    $(id).addEventListener("change", (e) => { G()[key] = key === "name" ? (norm(e.target.value) || "Без назви") : e.target.value; commit(); }));
+
+  $("filters").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-f]");
+    if (!b) return;
+    filter = b.dataset.f;
+    $("filters").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    renderLedger(G());
+  });
+
+  // ---------- statement import ----------
+  const COLS = [
+    { key: "date", label: "Дата", words: ["дата і час операції", "дата операції", "дата проведення", "дата", "date"] },
+    { key: "debit", label: "Дебет (списання)", words: ["дебет", "списання", "витрата", "debit"] },
+    { key: "credit", label: "Кредит (надходження)", words: ["кредит", "зарахування", "надходження", "credit"] },
+    { key: "amount", label: "Сума (з мінусом для витрат)", words: ["сума в валюті рахунку", "сума в валюті картки", "сума операції", "сума", "сумма", "amount"] },
+    { key: "cp", label: "Контрагент", words: ["найменування контрагента", "назва контрагента", "контрагент", "кореспондент", "отримувач", "платник", "counterparty"] },
+    { key: "purpose", label: "Призначення платежу", words: ["призначення платежу", "призначення", "деталі операції", "деталі", "опис", "назначение", "коментар", "description"] }
+  ];
+  let lastImport = null;
+
+  function findHeader(rows) {
+    let best = 0, score = -1;
+    for (let i = 0; i < Math.min(rows.length, 30); i++) {
+      const cells = (rows[i] || []).map(low);
+      let s = 0;
+      for (const c of COLS) if (cells.some((x) => x && c.words.some((w) => x.includes(w)))) s++;
+      if (s > score) { score = s; best = i; }
+    }
+    return best;
+  }
+
+  function autoMap(headers) {
+    const used = new Set(), map = {};
+    for (const c of COLS) {
+      map[c.key] = -1;
+      outer: for (const w of c.words) for (let i = 0; i < headers.length; i++) {
+        if (used.has(i)) continue;
+        const h = low(headers[i]);
+        if (c.key === "amount" && /(комісі|курс|еквівалент|залишок|кешбек)/.test(h)) continue;
+        if (c.key === "date" && /(валютування)/.test(h)) continue;
+        if (h.includes(w)) { map[c.key] = i; used.add(i); break outer; }
+      }
+    }
+    return map;
+  }
+
+  function parseNum(v) {
+    if (typeof v === "number") return v;
+    let s = norm(v).replace(/\s+/g, "").replace(/грн|uah/gi, "");
+    if (!s) return 0;
+    if (s.includes(",") && s.includes(".")) s = s.replace(/,/g, ""); else s = s.replace(",", ".");
+    const n = parseFloat(s.replace(/[^\d.\-]/g, ""));
+    return isFinite(n) ? n : 0;
+  }
+
+  function parseDate(v) {
+    if (typeof v === "number" && typeof XLSX !== "undefined") {
+      const d = XLSX.SSF.parse_date_code(v);
+      if (d) return `${d.y}-${String(d.m).padStart(2, "0")}-${String(d.d).padStart(2, "0")}`;
+    }
+    const s = norm(v);
+    let m = s.match(/(\d{1,2})[./-](\d{1,2})[./-](\d{2,4})/);
+    if (m) { const y = m[3].length === 2 ? "20" + m[3] : m[3]; return `${y}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`; }
+    m = s.match(/(\d{4})-(\d{2})-(\d{2})/);
+    return m ? `${m[1]}-${m[2]}-${m[3]}` : null;
+  }
+
+  function rowsToTx(rows, h, map) {
+    const out = [];
+    for (let r = h + 1; r < rows.length; r++) {
+      const row = rows[r] || [];
+      const date = map.date >= 0 ? parseDate(row[map.date]) : null;
+      if (!date) continue;
+      let amount = 0;
+      if (map.debit >= 0 || map.credit >= 0) amount = (map.credit >= 0 ? Math.abs(parseNum(row[map.credit])) : 0) - (map.debit >= 0 ? Math.abs(parseNum(row[map.debit])) : 0);
+      if (!amount && map.amount >= 0) amount = parseNum(row[map.amount]);
+      if (!amount) continue;
+      out.push({ date, amount: Math.round(amount * 100) / 100, counterparty: map.cp >= 0 ? norm(row[map.cp]) : "", purpose: map.purpose >= 0 ? norm(row[map.purpose]) : "" });
+    }
+    return out;
+  }
+
+  const txKey = (t) => `${t.date}|${t.amount}|${low(t.purpose)}|${low(t.counterparty)}`;
+
+  function applyImport() {
+    const g = G();
+    if (lastImport.addedIds.length) g.tx = g.tx.filter((t) => !lastImport.addedIds.includes(t.id));
+    const parsed = rowsToTx(lastImport.rows, lastImport.header, lastImport.map);
+    const have = new Set(g.tx.map(txKey));
+    const added = [];
+    let dup = 0;
+    for (const p of parsed) {
+      const k = txKey(p);
+      if (have.has(k)) { dup++; continue; }
+      have.add(k);
+      const t = Object.assign({ id: uid(), manual: null }, p);
+      g.tx.push(t); added.push(t.id);
+    }
+    g.tx.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+    lastImport.addedIds = added;
+    g.source = lastImport.label;
+    commit();
+    renderMap();
+    if (!parsed.length) {
+      toast("У файлі не знайдено операцій. Відкрийте «Колонки останньої виписки» і вкажіть дату, суму та призначення вручну.");
+      $("mapBox").open = true;
+    } else toast(`Додано ${added.length} операцій${dup ? `, пропущено ${dup} повторів` : ""}.`);
+  }
+
+  function renderMap() {
+    if (!lastImport) { $("mapBox").hidden = true; return; }
+    $("mapBox").hidden = false;
+    const headers = lastImport.rows[lastImport.header] || [];
+    const opts = ['<option value="-1">— немає —</option>'].concat(headers.map((h, i) => `<option value="${i}">${esc(norm(h) || "Колонка " + (i + 1))}</option>`)).join("");
+    $("mapgrid").innerHTML = COLS.map((c) => `<div class="field"><label for="map-${c.key}">${c.label}</label><select id="map-${c.key}">${opts}</select></div>`).join("");
+    for (const c of COLS) {
+      const s = $("map-" + c.key);
+      s.value = String(lastImport.map[c.key]);
+      s.addEventListener("change", () => { lastImport.map[c.key] = parseInt(s.value, 10); applyImport(); });
+    }
+  }
+
+  function decodeText(buf) {
+    try { return new TextDecoder("utf-8", { fatal: true }).decode(buf); }
+    catch (e) { return new TextDecoder("windows-1251").decode(buf); }
+  }
+
+  function sniffDelimiter(text) {
+    const lines = text.split(/\r?\n/).slice(0, 30);
+    let best = ",", bestN = -1;
+    for (const d of [";", ",", "\t", "|"]) {
+      const n = lines.reduce((s, l) => s + (l.split(d).length - 1), 0);
+      if (n > bestN) { bestN = n; best = d; }
+    }
+    return best;
+  }
+
+  $("file").addEventListener("change", (e) => {
+    const f = e.target.files && e.target.files[0];
+    e.target.value = "";
+    if (!f) return;
+    if (typeof XLSX === "undefined") { toast("Бібліотека для Excel не завантажилась. Перевірте інтернет і оновіть сторінку."); return; }
+    const rd = new FileReader();
+    rd.onload = () => {
+      try {
+        const buf = new Uint8Array(rd.result);
+        let wb;
+        if (/\.csv$/i.test(f.name)) {
+          const text = decodeText(buf).replace(/^﻿/, "");
+          wb = XLSX.read(text, { type: "string", FS: sniffDelimiter(text), raw: true });
+        } else wb = XLSX.read(buf, { type: "array" });
+        const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: true, defval: "" });
+        const header = findHeader(rows);
+        if (G().demo) {
+          // never mix real statements into the example grant
+          const ng = blankGrant();
+          state.grants.push(ng); state.activeId = ng.id;
+        }
+        lastImport = { rows, header, map: autoMap(rows[header] || []), label: f.name, addedIds: [] };
+        applyImport();
+      } catch (err) { toast("Не вдалося прочитати файл. Збережіть виписку як .xlsx або .csv і спробуйте ще раз."); }
+    };
+    rd.readAsArrayBuffer(f);
+  });
+
+  // ---------- downloads ----------
+  let dl = null;
+  if (window.claude && typeof window.claude.use === "function") window.claude.use("downloads").then((d) => { dl = d; }).catch(() => {});
+
+  function saveFile(filename, data, mime) {
+    if (dl) {
+      return dl.save({ filename, data }).then(
+        () => toast("Збережено: " + filename),
+        (e) => toast(e && e.code === "declined" ? "Збереження скасовано" : "Не вдалося зберегти файл")
+      );
+    }
+    const blob = new Blob([data], { type: mime });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    toast("Файл сформовано: " + filename);
+  }
+
+  function buildWorkbook(g) {
+    const T = totals(g), P = period(g);
+    const wb = XLSX.utils.book_new();
+    const head = [
+      ["Фінансовий звіт за грантом"],
+      ["Проєкт", g.name], ["Донор", g.donor], ["Угода №", g.no],
+      ["Період гранту", `${fmtDate(g.start)} – ${fmtDate(g.end)}`],
+      ["Звіт станом на", fmtDate(P.last.toISOString().slice(0, 10))],
+      ["Отримано від донора, грн", T.income],
+      [],
+      ["Стаття бюджету", "Бюджет, грн", "Фактично, грн", "Залишок, грн", "Використання, %"]
+    ];
+    let tb = 0, ts = 0;
+    for (const l of g.lines) {
+      const sp = T.spent[l.id]; tb += l.amount; ts += sp;
+      head.push([l.name, l.amount, sp, l.amount - sp, l.amount ? Math.round((sp / l.amount) * 1000) / 10 : 0]);
+    }
+    head.push(["Разом", tb, ts, tb - ts, tb ? Math.round((ts / tb) * 1000) / 10 : 0]);
+    if (T.unCount) head.push(["Не розподілено (потребує рішення)", "", T.unassigned, "", ""]);
+    const ws1 = XLSX.utils.aoa_to_sheet(head);
+    ws1["!cols"] = [{ wch: 38 }, { wch: 16 }, { wch: 16 }, { wch: 16 }, { wch: 16 }];
+    XLSX.utils.book_append_sheet(wb, ws1, "Фінансовий звіт");
+
+    const reg = [["№", "Дата", "Контрагент", "Призначення платежу", "Сума, грн", "Стаття бюджету"]];
+    let n = 0;
+    for (const t of g.tx) {
+      if (t.amount > 0 || t._how === "excluded") continue;
+      const l = g.lines.find((x) => x.id === t._line);
+      reg.push([++n, fmtDate(t.date), t.counterparty, t.purpose, -t.amount, l ? l.name : "Не розподілено"]);
+    }
+    const ws2 = XLSX.utils.aoa_to_sheet(reg);
+    ws2["!cols"] = [{ wch: 5 }, { wch: 12 }, { wch: 34 }, { wch: 60 }, { wch: 14 }, { wch: 34 }];
+    XLSX.utils.book_append_sheet(wb, ws2, "Реєстр витрат");
+    return wb;
+  }
+
+  $("export").addEventListener("click", () => {
+    if (typeof XLSX === "undefined") { toast("Бібліотека для Excel не завантажилась. Перевірте інтернет і оновіть сторінку."); return; }
+    const g = G();
+    if (!g.tx.length) { toast("Спочатку завантажте виписку."); return; }
+    const data = new Uint8Array(XLSX.write(buildWorkbook(g), { bookType: "xlsx", type: "array" }));
+    saveFile("zvit-grant-" + (g.no || g.name || "grant").replace(/[^\wа-яіїєґ-]+/gi, "-") + ".xlsx", data, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+  });
+
+  $("backup").addEventListener("click", () => {
+    const clean = JSON.parse(JSON.stringify(state, (k, v) => (k.startsWith("_") ? undefined : v)));
+    const d = new Date();
+    const stamp = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    saveFile(`granty-kopiia-${stamp}.json`, JSON.stringify(clean, null, 1), "application/json");
+  });
+
+  $("restore").addEventListener("change", (e) => {
+    const f = e.target.files && e.target.files[0];
+    e.target.value = "";
+    if (!f) return;
+    const rd = new FileReader();
+    rd.onload = () => {
+      try {
+        const s = JSON.parse(rd.result);
+        if (!s || !Array.isArray(s.grants) || !s.grants.every((g) => g && Array.isArray(g.lines) && Array.isArray(g.tx))) throw new Error("bad");
+        showConfirm(`Замінити поточні дані на копію з файлу «${f.name}» (${s.grants.length} грант.)?`, "Відновити", () => {
+          state = { version: 1, activeId: s.activeId && s.grants.some((g) => g.id === s.activeId) ? s.activeId : s.grants[0].id, grants: s.grants };
+          lastImport = null;
+          commit();
+          toast("Дані відновлено з резервної копії.");
+        });
+      } catch (err) { toast("Це не схоже на резервну копію Грантового обліку."); }
+    };
+    rd.readAsText(f);
+  });
+
+  // ---------- start ----------
+  state = load();
+  render();
+  if (state.grants.length === 1 && state.grants[0].demo) $("howto").open = true;
+})();
+</script>
+<script>
+(function () {
+  var NAMES = { overview: ["Скільки витрачено, скільки лишилось і що зробити далі", "Огляд"], budget: ["План, факт і залишок по кожній статті гранту", "Бюджет"], payments: ["Платежі з банківської виписки і стаття для кожного", "Платежі"], reports: ["Фінансовий звіт донору в Excel і резервна копія даних", "Звіти"], grant: ["Дані угоди і правила, за якими програма розподіляє платежі", "Грант"] };
+  function show() {
+    var v = (location.hash || "").replace("#", "");
+    if (!NAMES[v]) v = "overview";
+    document.querySelectorAll(".view").forEach(function (s) { s.hidden = s.dataset.view !== v; });
+    document.querySelectorAll(".nav a").forEach(function (a) { if (a.dataset.view === v) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+    document.getElementById("vtSmall").textContent = NAMES[v][0];
+    document.getElementById("vtTitle").textContent = NAMES[v][1];
+    var cur = document.querySelector('.nav a[aria-current="page"]');
+    if (cur && cur.scrollIntoView && window.innerWidth < 860) cur.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
+  function go(v) { if (location.hash !== "#" + v) location.hash = v; else show(); window.scrollTo(0, 0); }
+  window.addEventListener("hashchange", function () { show(); window.scrollTo(0, 0); });
+  document.getElementById("file").addEventListener("change", function () { go("payments"); });
+  document.getElementById("newGrant").addEventListener("click", function () { go("grant"); });
+  document.getElementById("topExport").addEventListener("click", function () { document.getElementById("export").click(); });
+  show();
+})();
+</script>
+
+</html>

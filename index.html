@@ -534,13 +534,17 @@ form.req { background: #fff; border: 1px solid #e2e6ef; border-radius: 22px; pad
     var finished = false;
     var ctrl = window.AbortController ? new AbortController() : null;
     var timer = setTimeout(function () { if (ctrl) ctrl.abort(); if (!finished) { finished = true; showFallback(); } }, 12000);
-    fetch("https://formsubmit.co/ajax/" + CONTACT_EMAIL, {
-      method: "POST", signal: ctrl ? ctrl.signal : undefined,
-      headers: { "Content-Type": "application/json", "Accept": "application/json" },
-      body: JSON.stringify({ _subject: "Заявка на підписку: " + v("rOrg"), _template: "box", _captcha: "false", "Тариф": v("rPlan"), "Організація": v("rOrg"), "Контактна особа": v("rName"), "Контакт": v("rContact"), "Коментар": v("rNote") || "—" })
-    }).then(function (r) { return r.json(); }).then(function (d) {
-      if (finished) return; finished = true; clearTimeout(timer);
-      if (d && (d.success === true || d.success === "true")) showOk(); else showFallback();
+    var body = new URLSearchParams();
+    body.append("entry.525715803", v("rPlan"));
+    body.append("entry.1401006508", v("rOrg"));
+    body.append("entry.1121594085", v("rName"));
+    body.append("entry.735198820", v("rContact"));
+    body.append("entry.1444904569", v("rNote"));
+    // Google Forms: заявки падають у форму «Заявки — Грантовий облік» і приходять листом.
+    fetch("https://docs.google.com/forms/d/e/1FAIpQLScEh56NlzUzuvlJMBw0IdhRoKC3qBZarRGTykA1iQS_SPureQ/formResponse", {
+      method: "POST", mode: "no-cors", body: body, signal: ctrl ? ctrl.signal : undefined
+    }).then(function () {
+      if (finished) return; finished = true; clearTimeout(timer); showOk();
     }).catch(function () { if (finished) return; finished = true; clearTimeout(timer); showFallback(); });
   });
 })();

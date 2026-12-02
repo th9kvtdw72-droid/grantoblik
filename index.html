@@ -7,519 +7,482 @@
 <meta name="description" content="Розносить банківську виписку по статтях кошторису гранту, стежить за залишками і формує фінансовий звіт донору в Excel. Виписка не покидає ваш комп'ютер.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%2324489a%27/%3E%3Cpath d=%27M7 18V11M12 18V6M17 18v-5%27 stroke=%27white%27 stroke-width=%272.4%27 stroke-linecap=%27round%27/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;700;800&family=Onest:wght@400;500;600;700&display=swap">
 <style>
 :root {
-  --bg: #ffffff;
-  --band: #f3f5f8;
-  --surface: #ffffff;
-  --fg: #17202b;
-  --muted: #5e6a78;
-  --line: #d9dee4;
-  --line-2: #e8ebef;
-  --track: #e6e9ee;
-  --accent: #24489a;
-  --accent-hover: #1c3a7e;
-  --accent-soft: #e8edf8;
-  --on-accent: #ffffff;
-  --ok: #2f7d4f;
-  --warn: #9a620a;
-  --err: #b42318;
-  --err-soft: #fbeceb;
-  --font: "Onest", "Segoe UI", system-ui, -apple-system, sans-serif;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #12161b; --band: #171c22; --surface: #1a2027; --fg: #e6eaef; --muted: #9aa5b1;
-    --line: #2c343e; --line-2: #242b33; --track: #2a323c; --accent: #8fa9f0; --accent-hover: #a9bdf4;
-    --accent-soft: #1f2a42; --on-accent: #0f1522; --ok: #6cc38f; --warn: #e0a548; --err: #f07a6e; --err-soft: #3a2020;
-    color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #12161b; --band: #171c22; --surface: #1a2027; --fg: #e6eaef; --muted: #9aa5b1;
-  --line: #2c343e; --line-2: #242b33; --track: #2a323c; --accent: #8fa9f0; --accent-hover: #a9bdf4;
-  --accent-soft: #1f2a42; --on-accent: #0f1522; --ok: #6cc38f; --warn: #e0a548; --err: #f07a6e; --err-soft: #3a2020;
-  color-scheme: dark;
+  --paper: #eef0f5;
+  --white: #ffffff;
+  --ink: #111a33;
+  --muted: #5a6178;
+  --line: #d9dee8;
+  --blue: #2346a6;
+  --blue-2: #3d66e0;
+  --navy: #0b1024;
+  --on-dark: #eef1fa;
+  --dim: #9aa3bd;
+  --red: #c9372c;
+  --green: #1f8a4c;
+  --display: "Unbounded", "Onest", system-ui, sans-serif;
+  --text: "Onest", "Segoe UI", system-ui, -apple-system, sans-serif;
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 16px; line-height: 1.55; overflow-wrap: break-word; font-variant-numeric: tabular-nums; }
-a { color: var(--accent); }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
-h1, h2, h3 { line-height: 1.2; text-wrap: balance; margin: 0; }
-p { margin: 0; }
-.wrap { max-width: 1120px; margin: 0 auto; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--text); font-size: 16px; line-height: 1.55; overflow-x: hidden; -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; }
+a { color: inherit; }
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { text-wrap: balance; }
+:focus-visible { outline: 2px solid var(--blue-2); outline-offset: 3px; border-radius: 6px; }
+::selection { background: var(--blue); color: #fff; }
+.wrap { max-width: 1200px; margin: 0 auto; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
 
-/* header */
-header.top { position: sticky; top: 0; z-index: 20; background: var(--bg); border-bottom: 1px solid var(--line-2); }
-header.top .wrap { display: flex; align-items: center; gap: 24px; min-height: 64px; }
-.logo { display: flex; align-items: center; gap: 10px; color: var(--fg); text-decoration: none; font-weight: 700; font-size: 16px; white-space: nowrap; }
-.mark { width: 30px; height: 30px; border-radius: 7px; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; flex: none; }
-.mark svg { width: 18px; height: 18px; }
-nav.links { display: flex; gap: 22px; margin-left: 12px; }
-nav.links a { color: var(--muted); text-decoration: none; font-size: 15px; }
-nav.links a:hover { color: var(--fg); }
-.top .act { margin-left: auto; display: flex; gap: 10px; align-items: center; }
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; padding: 0 18px; border-radius: 8px; font: 600 15px var(--font); text-decoration: none; border: 1px solid transparent; cursor: pointer; white-space: nowrap; }
-.btn.primary { background: var(--accent); color: var(--on-accent); }
-.btn.primary:hover { background: var(--accent-hover); }
-.btn.ghost { background: var(--surface); color: var(--fg); border-color: var(--line); }
-.btn.ghost:hover { border-color: var(--muted); }
-.btn svg { width: 17px; height: 17px; }
-@media (max-width: 860px) { nav.links { display: none; } }
-@media (max-width: 420px) { .top .act .btn { padding: 0 12px; font-size: 14px; } .logo span.name { display: none; } }
+/* buttons */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 22px; border-radius: 12px; font: 600 15px var(--text); text-decoration: none; border: 1px solid transparent; cursor: pointer; white-space: nowrap; transition: transform .2s, box-shadow .2s, background .2s; }
+.btn:hover { transform: translateY(-2px); }
+.btn.primary { background: var(--blue); color: #fff; box-shadow: 0 10px 26px rgba(35, 70, 166, .32); }
+.btn.primary:hover { box-shadow: 0 14px 34px rgba(35, 70, 166, .42); }
+.btn.ghost { background: var(--white); color: var(--ink); border-color: var(--line); }
+.btn.light { background: #fff; color: var(--blue); }
+.btn.outline { background: transparent; color: #fff; border-color: rgba(255,255,255,.45); }
+@media (prefers-reduced-motion: reduce) { .btn:hover { transform: none; } }
+
+/* nav */
+.nav { position: fixed; top: max(12px, env(safe-area-inset-top, 0px)); left: max(16px, env(safe-area-inset-left, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); z-index: 30; max-width: 1240px; margin: 0 auto; display: flex; align-items: center; gap: 24px; padding: 8px 8px 8px 14px; border-radius: 16px; background: rgba(255,255,255,.8); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid rgba(17,26,51,.08); box-shadow: 0 10px 30px rgba(17,26,51,.08); }
+.logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; text-decoration: none; white-space: nowrap; color: var(--ink); }
+.logo i { width: 32px; height: 32px; border-radius: 9px; background: var(--blue); display: grid; place-items: center; flex: none; }
+.nav ul { display: flex; gap: 26px; list-style: none; margin: 0 0 0 8px; padding: 0; font-size: 14.5px; }
+.nav ul a { text-decoration: none; color: #4a5168; }
+.nav ul a:hover { color: var(--blue); }
+.nav .btn { margin-left: auto; min-height: 42px; padding: 0 18px; }
+@media (max-width: 980px) { .nav ul { display: none; } }
+@media (max-width: 400px) { .logo span { display: none; } }
 
 /* hero */
-.hero { padding: 72px 0 64px; }
-.hero .wrap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 56px; align-items: center; }
-.hero h1 { font-size: clamp(32px, 4.4vw, 50px); letter-spacing: -0.02em; font-weight: 700; }
-.hero .lead { margin-top: 20px; font-size: 18px; color: var(--muted); max-width: 34em; }
-.hero .ctas { margin-top: 30px; display: flex; flex-wrap: wrap; gap: 12px; }
-.hero .note { margin-top: 18px; font-size: 14px; color: var(--muted); display: flex; gap: 8px; align-items: flex-start; }
-.hero .note svg { width: 16px; height: 16px; flex: none; margin-top: 3px; color: var(--ok); }
-@media (max-width: 960px) { .hero { padding: 44px 0 48px; } .hero .wrap { grid-template-columns: minmax(0, 1fr); gap: 40px; } }
+.hero { position: relative; min-height: max(100svh, 720px); overflow: hidden; background: var(--paper); padding-top: 120px; display: flex; flex-direction: column; }
+.hero::before { content: ""; position: absolute; inset: 0; background: radial-gradient(48% 52% at 70% 42%, rgba(61,102,224,.18), transparent 70%); pointer-events: none; }
+.hero-grid { position: relative; z-index: 2; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: center; flex: 1; }
+.kicker { display: inline-flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; color: var(--blue); background: rgba(35,70,166,.08); padding: 6px 12px; border-radius: 99px; margin-bottom: 22px; }
+.kicker b { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 4px rgba(31,138,76,.18); flex: none; }
+.h1 { font-family: var(--display); font-weight: 700; font-size: clamp(30px, 4.1vw, 56px); line-height: 1.05; letter-spacing: -0.03em; }
+.h1 em { font-style: normal; color: var(--blue); }
+.lead { margin-top: 22px; font-size: clamp(16px, 1.25vw, 19px); color: var(--muted); max-width: 33em; }
+.ctas { margin-top: 30px; display: flex; flex-wrap: wrap; gap: 12px; }
+.privacy { margin-top: 22px; display: flex; gap: 10px; font-size: 14px; color: var(--muted); max-width: 30em; }
+.privacy svg { width: 18px; height: 18px; flex: none; color: var(--green); margin-top: 1px; }
+.visual { position: relative; aspect-ratio: 1; width: 100%; max-width: 560px; justify-self: center; }
+.visual canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.visual .fallback { position: absolute; inset: 14%; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #6f92ff, var(--blue) 45%, var(--navy) 100%); box-shadow: inset -30px -40px 80px rgba(0,0,0,.35), 0 40px 80px rgba(35,70,166,.3); }
+.visual.gl .fallback { display: none; }
+.vtag { position: absolute; z-index: 3; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; font-size: 13px; box-shadow: 0 14px 30px rgba(17,26,51,.12); white-space: nowrap; }
+.vtag small { display: block; color: var(--muted); font-size: 12px; }
+.vtag b { font-size: 16px; }
+.vtag.t1 { left: 0; top: 16%; }
+.vtag.t2 { right: 0; bottom: 18%; }
+.vtag.t2 b { color: var(--red); }
+.wordmark { position: relative; z-index: 1; font-family: var(--display); font-weight: 800; line-height: .82; letter-spacing: -0.05em; white-space: nowrap; color: var(--ink); text-align: center; user-select: none; margin-top: 24px; padding-bottom: 2vw; font-size: 12.2vw; }
+.wordmark span { color: var(--blue); }
+@media (max-width: 860px) {
+  .hero { min-height: 0; padding-top: 96px; }
+  .hero-grid { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .visual { max-width: min(300px, 78vw); order: -1; }
+  .vtag.t1 { top: 8%; } .vtag.t2 { bottom: 10%; }
+}
+@media (max-width: 420px) { .vtag { padding: 8px 10px; } .vtag b { font-size: 14px; } }
 
-/* product window */
-.win { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 16px 40px -12px rgba(16, 24, 40, .18); overflow: hidden; min-width: 0; }
-.win-bar { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line-2); background: var(--band); font-size: 13px; color: var(--muted); }
-.win-bar b { color: var(--fg); font-weight: 600; }
-.win-bar .pill { margin-left: auto; font-size: 12px; font-weight: 600; color: var(--ok); background: color-mix(in srgb, var(--ok) 12%, transparent); padding: 2px 10px; border-radius: 99px; white-space: nowrap; }
-.win-sum { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: 1px solid var(--line-2); }
-.win-sum div { padding: 14px 16px; border-right: 1px solid var(--line-2); min-width: 0; }
-.win-sum div:last-child { border-right: 0; }
-.win-sum small { display: block; font-size: 12px; color: var(--muted); }
-.win-sum strong { font-size: 19px; font-weight: 700; white-space: nowrap; }
-.tscroll { overflow-x: auto; }
-table.kosh { width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 440px; }
-.kosh th { text-align: left; font-weight: 500; color: var(--muted); font-size: 12.5px; padding: 10px 16px; border-bottom: 1px solid var(--line-2); }
-.kosh td { padding: 11px 16px; border-bottom: 1px solid var(--line-2); vertical-align: middle; }
-.kosh tr:last-child td { border-bottom: 0; }
-.kosh .num { text-align: right; white-space: nowrap; }
-.kosh th.num { text-align: right; }
-.use { display: flex; align-items: center; gap: 10px; min-width: 120px; }
-.bar { flex: 1; height: 6px; border-radius: 3px; background: var(--track); overflow: hidden; }
-.bar i { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
-.use em { font-style: normal; font-size: 12.5px; width: 38px; text-align: right; color: var(--muted); }
-tr.over .bar i { background: var(--err); }
-tr.over em { color: var(--err); font-weight: 600; }
-tr.over td:first-child::after { content: "перевитрата"; margin-left: 8px; font-size: 11.5px; font-weight: 600; color: var(--err); background: var(--err-soft); padding: 1px 7px; border-radius: 99px; white-space: nowrap; }
-@media (max-width: 520px) { .win-sum strong { font-size: 16px; } .win-sum div { padding: 12px; } }
+/* marquee */
+.marquee { background: var(--blue); color: #fff; overflow: hidden; white-space: nowrap; padding: 16px 0; }
+.marquee div { display: inline-block; animation: mq 34s linear infinite; font-family: var(--display); font-weight: 600; font-size: clamp(16px, 1.6vw, 22px); }
+.marquee span { margin: 0 22px; }
+.marquee i { font-style: normal; opacity: .5; }
+@keyframes mq { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .marquee div { animation: none; } }
 
 /* sections */
-section { padding: 80px 0; scroll-margin-top: 64px; }
-section.band { background: var(--band); border-top: 1px solid var(--line-2); border-bottom: 1px solid var(--line-2); }
-.sh { max-width: 640px; margin-bottom: 44px; }
-.sh h2 { font-size: clamp(26px, 3vw, 36px); letter-spacing: -0.015em; }
-.sh p { margin-top: 14px; color: var(--muted); font-size: 17px; }
-@media (max-width: 640px) { section { padding: 56px 0; } .sh { margin-bottom: 32px; } }
-
-/* pain */
-.pain { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--surface); }
-.pain > div { padding: 28px; min-width: 0; }
-.pain > div + div { border-left: 1px solid var(--line); }
-.pain h3 { font-size: 17px; margin-bottom: 14px; }
-.pain .was h3 { color: var(--muted); }
-.pain ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
-.pain li { display: flex; gap: 10px; font-size: 15.5px; }
-.pain li svg { width: 18px; height: 18px; flex: none; margin-top: 3px; }
-.pain .was li svg { color: var(--muted); }
-.pain .now li svg { color: var(--ok); }
-@media (max-width: 760px) { .pain { grid-template-columns: minmax(0, 1fr); } .pain > div + div { border-left: 0; border-top: 1px solid var(--line); } }
+section { scroll-margin-top: 80px; }
+.sec { padding: clamp(72px, 12vh, 140px) 0; }
+.h2 { font-family: var(--display); font-weight: 700; font-size: clamp(30px, 4.4vw, 64px); line-height: 1; letter-spacing: -0.035em; }
+.sec-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px 40px; flex-wrap: wrap; margin-bottom: clamp(40px, 7vh, 72px); }
+.sec-head p { max-width: 380px; font-size: 16px; }
+.dark { background: var(--navy); color: var(--on-dark); position: relative; overflow: hidden; }
+.dark::before { content: ""; position: absolute; inset: 0; background: radial-gradient(50% 40% at 80% 10%, rgba(61,102,224,.28), transparent 70%); pointer-events: none; }
+.dark .wrap { position: relative; }
+.dark .sec-head p { color: var(--dim); }
 
 /* steps */
-.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; counter-reset: s; }
-.step { border-top: 2px solid var(--accent); padding-top: 20px; }
-.step .n { font-size: 14px; font-weight: 600; color: var(--accent); }
-.step h3 { font-size: 19px; margin: 6px 0 10px; }
-.step p { color: var(--muted); font-size: 15.5px; }
-.step code { font-family: inherit; font-size: 14px; background: var(--accent-soft); color: var(--fg); padding: 1px 6px; border-radius: 4px; }
-@media (max-width: 820px) { .steps { grid-template-columns: minmax(0, 1fr); gap: 28px; } }
+.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.step { border-radius: 20px; padding: 28px; background: linear-gradient(160deg, rgba(255,255,255,.08), rgba(255,255,255,.02)); border: 1px solid rgba(255,255,255,.1); min-height: 270px; display: flex; flex-direction: column; transition: transform .35s, border-color .35s; }
+.step:hover { transform: translateY(-6px); border-color: rgba(111,160,255,.5); }
+.step .n { font-family: var(--display); font-weight: 800; font-size: 52px; line-height: 1; color: var(--blue-2); }
+.step h3 { font-family: var(--display); font-weight: 600; font-size: 20px; margin: auto 0 10px; line-height: 1.2; }
+.step p { font-size: 15px; color: var(--dim); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 18px; }
+.chips span { font-size: 12px; padding: 4px 10px; border-radius: 99px; background: rgba(111,160,255,.14); color: #b5ccff; }
+@media (max-width: 900px) { .steps { grid-template-columns: minmax(0, 1fr); } .step { min-height: 0; } .step h3 { margin-top: 18px; } }
+
+/* dashboard */
+.dash-wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: clamp(32px, 5vw, 72px); align-items: center; margin-top: clamp(72px, 12vh, 130px); }
+.dash-wrap h3 { font-family: var(--display); font-weight: 700; font-size: clamp(24px, 2.6vw, 38px); line-height: 1.1; letter-spacing: -0.02em; }
+.dash-wrap > div > p { color: var(--dim); margin-top: 18px; max-width: 440px; }
+.dash { background: #fff; color: var(--ink); border-radius: 18px; overflow: hidden; box-shadow: 0 40px 100px rgba(0,0,0,.5); transform: perspective(1400px) rotateY(-7deg) rotateX(3deg); transition: transform .8s cubic-bezier(.2,.8,.2,1), opacity .9s; min-width: 0; }
+.dash:hover { transform: none; }
+.dash-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 14px 20px; background: #f4f6fa; border-bottom: 1px solid #e3e7ef; font-size: 14px; color: var(--muted); }
+.dash-top b { color: var(--ink); }
+.pill-ok { background: #e3f4ea; color: var(--green); font-weight: 600; font-size: 12px; padding: 4px 11px; border-radius: 99px; white-space: nowrap; }
+.kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: 1px solid #e3e7ef; }
+.kpis div { padding: 14px 20px; border-right: 1px solid #e3e7ef; font-size: 13px; color: var(--muted); min-width: 0; }
+.kpis div:last-child { border-right: 0; }
+.kpis b { display: block; color: var(--ink); font-size: clamp(15px, 1.6vw, 23px); margin-top: 4px; white-space: nowrap; }
+.tscroll { overflow-x: auto; }
+.dash table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 440px; }
+.dash th { font-weight: 500; color: var(--muted); text-align: left; padding: 11px 20px; border-bottom: 1px solid #e3e7ef; font-size: 13px; }
+.dash td { padding: 12px 20px; border-bottom: 1px solid #eef1f6; }
+.dash tr:last-child td { border-bottom: 0; }
+.r { text-align: right; white-space: nowrap; }
+.dash th.r { text-align: right; }
+.bar { display: flex; align-items: center; gap: 10px; }
+.bar i { flex: 1; min-width: 60px; height: 6px; border-radius: 9px; background: #e6e9f0; position: relative; overflow: hidden; }
+.bar i::after { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 0; background: var(--blue); border-radius: 9px; transition: width 1.4s cubic-bezier(.2,.8,.2,1) .2s; }
+.dash.in .bar i::after { width: var(--w); }
+.bar.over i::after { background: var(--red); }
+.bar em { font-style: normal; width: 40px; text-align: right; color: var(--muted); font-size: 13px; }
+.bar.over em { color: var(--red); font-weight: 700; }
+.tag-over { font-size: 11px; color: var(--red); background: #fde8e6; padding: 2px 8px; border-radius: 99px; margin-left: 8px; font-weight: 600; white-space: nowrap; }
+@media (max-width: 900px) { .dash-wrap { grid-template-columns: minmax(0, 1fr); } .dash { transform: none; } }
+@media (max-width: 520px) { .kpis div { padding: 12px; } .dash-top { padding: 12px; } }
 
 /* features */
-.feats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 56px; }
-.feat { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 16px; }
-.feat .ic { width: 40px; height: 40px; border-radius: 9px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; }
-.feat .ic svg { width: 20px; height: 20px; }
-.feat h3 { font-size: 17px; margin-bottom: 6px; }
-.feat p { color: var(--muted); font-size: 15.5px; }
-@media (max-width: 760px) { .feats { grid-template-columns: minmax(0, 1fr); gap: 28px; } }
+.features { background: linear-gradient(var(--navy), #0f1a45 65%, #15266a); }
+.fgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.fcard { border-radius: 20px; padding: 28px; background: rgba(14,22,50,.7); border: 1px solid rgba(255,255,255,.09); min-width: 0; transition: transform .35s, opacity .9s; }
+.fcard:hover { transform: translateY(-6px); }
+.fcard.light { background: #fff; color: var(--ink); border-color: transparent; }
+.fcard.light p { color: var(--muted); }
+.fcard .ic { width: 46px; height: 46px; border-radius: 13px; background: var(--blue); color: #fff; display: grid; place-items: center; flex: none; }
+.fcard .ic svg { width: 22px; height: 22px; }
+.fcard h3 { font-family: var(--display); font-weight: 600; font-size: 18px; margin: 20px 0 8px; line-height: 1.25; }
+.fcard p { font-size: 15px; color: var(--dim); }
+.fcard.wide { grid-column: span 2; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px; align-items: center; }
+.fcard.wide h3 { margin-top: 0; }
+@media (max-width: 900px) { .fgrid { grid-template-columns: minmax(0, 1fr); } .fcard.wide { grid-column: auto; grid-template-columns: minmax(0, 1fr); } }
 
-/* report sample */
-.rep { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 56px; align-items: center; }
-.rep ul { margin: 22px 0 0; padding: 0; list-style: none; display: grid; gap: 10px; }
-.rep li { display: flex; gap: 10px; font-size: 15.5px; }
-.rep li svg { width: 18px; height: 18px; color: var(--accent); flex: none; margin-top: 3px; }
-.sheet { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; min-width: 0; }
-.sheet-tabs { display: flex; gap: 2px; padding: 8px 8px 0; background: var(--band); border-bottom: 1px solid var(--line); font-size: 12.5px; overflow-x: auto; }
-.sheet-tabs span { padding: 6px 12px; border-radius: 6px 6px 0 0; color: var(--muted); white-space: nowrap; }
-.sheet-tabs span.on { background: var(--surface); color: var(--fg); font-weight: 600; border: 1px solid var(--line); border-bottom-color: var(--surface); margin-bottom: -1px; }
-table.xl { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 420px; }
-.xl td, .xl th { border: 1px solid var(--line-2); padding: 7px 10px; }
-.xl th { background: var(--band); font-weight: 600; text-align: left; font-size: 12.5px; }
-.xl .num { text-align: right; white-space: nowrap; }
-.xl tr.tot td { font-weight: 700; background: var(--band); }
-@media (max-width: 960px) { .rep { grid-template-columns: minmax(0, 1fr); gap: 36px; } }
-
-/* privacy */
-.priv { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; align-items: start; }
-.flow { display: grid; gap: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); overflow: hidden; }
-.flow div { display: flex; gap: 14px; align-items: center; padding: 16px 20px; font-size: 15px; }
-.flow div + div { border-top: 1px solid var(--line-2); }
-.flow svg { width: 20px; height: 20px; flex: none; color: var(--accent); }
-.flow .no svg { color: var(--err); }
-.flow .no { color: var(--muted); }
-@media (max-width: 860px) { .priv { grid-template-columns: minmax(0, 1fr); gap: 32px; } }
+/* security */
+.sec-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 90px); align-items: start; }
+.big-q { font-family: var(--display); font-weight: 700; font-size: clamp(28px, 3.6vw, 54px); line-height: 1.06; letter-spacing: -0.03em; }
+.big-q em { font-style: normal; color: var(--blue); }
+.sec-grid > div > p { margin-top: 22px; color: var(--muted); max-width: 32em; }
+.sec-list { display: grid; gap: 14px; }
+.sec-item { display: flex; gap: 16px; padding: 20px; border-radius: 16px; background: #fff; border: 1px solid #e2e6ef; }
+.sec-item .ic { flex: none; width: 42px; height: 42px; border-radius: 11px; background: #e7ecfb; color: var(--blue); display: grid; place-items: center; }
+.sec-item .ic svg { width: 20px; height: 20px; }
+.sec-item.no .ic { background: #fde8e6; color: var(--red); }
+.sec-item b { display: block; font-size: 16px; margin-bottom: 3px; }
+.sec-item p { font-size: 14.5px; color: var(--muted); }
+@media (max-width: 900px) { .sec-grid { grid-template-columns: minmax(0, 1fr); } }
 
 /* pricing */
-.plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; align-items: stretch; }
-.plan { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); padding: 28px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-.plan.main { border: 2px solid var(--accent); }
-.plan h3 { font-size: 18px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-.plan .tag { font-size: 12px; font-weight: 600; color: var(--accent); background: var(--accent-soft); padding: 2px 9px; border-radius: 99px; }
-.plan .cost { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
-.plan .cost strong { font-size: 36px; font-weight: 700; letter-spacing: -0.02em; line-height: 1; }
-.plan .cost span { color: var(--muted); font-size: 15px; }
-.plan > p { color: var(--muted); font-size: 15px; }
-.plan ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; flex: 1; align-content: start; }
-.plan li { display: flex; gap: 10px; font-size: 15px; }
-.plan li svg { width: 18px; height: 18px; color: var(--ok); flex: none; margin-top: 3px; }
+.pricing { background: #fff; }
+.pricing .sec-head p { color: var(--muted); }
+.plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; align-items: stretch; }
+.plan { border: 1px solid #e2e6ef; border-radius: 22px; padding: 30px; display: flex; flex-direction: column; gap: 16px; min-width: 0; transition: transform .35s, opacity .9s; }
+.plan:hover { transform: translateY(-6px); }
+.plan h3 { font-size: 16px; font-weight: 600; color: var(--muted); display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.plan h3 span { font-size: 12px; padding: 2px 9px; border-radius: 99px; background: #e7ecfb; color: var(--blue); }
+.plan .price { font-family: var(--display); font-weight: 700; font-size: clamp(34px, 3vw, 44px); letter-spacing: -0.02em; line-height: 1; }
+.plan .price small { font-family: var(--text); font-size: 15px; font-weight: 500; color: var(--muted); letter-spacing: 0; }
+.plan > p { font-size: 15px; color: var(--muted); }
+.plan ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; font-size: 15px; flex: 1; align-content: start; }
+.plan li { display: flex; gap: 10px; }
+.plan li::before { content: ""; flex: none; width: 18px; height: 18px; margin-top: 2px; border-radius: 50%; background: #e7ecfb url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232346a6' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12l4 4 8-9'/%3E%3C/svg%3E") center/12px no-repeat; }
 .plan .btn { width: 100%; }
-.plans-note { margin-top: 20px; color: var(--muted); font-size: 14.5px; }
+.plan.hot { background: var(--blue); color: #fff; border-color: var(--blue); box-shadow: 0 30px 60px rgba(35,70,166,.35); }
+.plan.hot h3, .plan.hot > p, .plan.hot .price small { color: #d4defe; }
+.plan.hot h3 span { background: rgba(255,255,255,.16); color: #fff; }
+.plan.hot li::before { background-color: rgba(255,255,255,.18); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12l4 4 8-9'/%3E%3C/svg%3E"); }
+.plans-note { margin-top: 22px; color: var(--muted); font-size: 15px; }
 @media (max-width: 900px) { .plans { grid-template-columns: minmax(0, 1fr); } }
 
 /* order */
-.order { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 56px; align-items: start; }
-.order ol { margin: 22px 0 0; padding: 0; list-style: none; display: grid; gap: 14px; counter-reset: o; }
-.order ol li { counter-increment: o; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; font-size: 15.5px; }
-.order ol li::before { content: counter(o); width: 28px; height: 28px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: 14px; display: grid; place-items: center; }
-form.req { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); padding: 28px; display: grid; gap: 16px; min-width: 0; }
+.order-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(32px, 6vw, 80px); align-items: start; }
+.order-grid > div > p { margin-top: 18px; color: var(--muted); max-width: 30em; }
+.order-steps { list-style: none; margin: 30px 0 0; padding: 0; display: grid; gap: 16px; counter-reset: o; }
+.order-steps li { counter-increment: o; display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 14px; align-items: start; font-size: 16px; }
+.order-steps li::before { content: counter(o); width: 36px; height: 36px; border-radius: 50%; background: var(--blue); color: #fff; font-family: var(--display); font-weight: 700; font-size: 15px; display: grid; place-items: center; }
+.order-steps li span { padding-top: 6px; }
+form.req { background: #fff; border: 1px solid #e2e6ef; border-radius: 22px; padding: 30px; display: grid; gap: 16px; min-width: 0; box-shadow: 0 20px 50px rgba(17,26,51,.06); }
 .fld { display: grid; gap: 6px; min-width: 0; }
-.fld label { font-size: 14px; font-weight: 500; }
-.fld input, .fld select, .fld textarea { font: 15px var(--font); color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; width: 100%; min-width: 0; }
-.fld textarea { min-height: 84px; resize: vertical; }
-.fld input:focus, .fld select:focus, .fld textarea:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: var(--accent); }
+.fld label { font-size: 14px; font-weight: 600; }
+.fld input, .fld select, .fld textarea { font: 15px var(--text); color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; width: 100%; min-width: 0; }
+.fld textarea { min-height: 90px; resize: vertical; }
+.fld input:focus, .fld select:focus, .fld textarea:focus { outline: 2px solid var(--blue); outline-offset: 0; border-color: var(--blue); background: #fff; }
 .fld2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
-.req .hint { font-size: 13.5px; color: var(--muted); }
+.hint { font-size: 13.5px; color: var(--muted); font-weight: 400; }
 .req-done { display: grid; gap: 12px; }
-.req-done pre { margin: 0; white-space: pre-wrap; font: 14px/1.5 var(--font); background: var(--band); border: 1px solid var(--line-2); border-radius: 8px; padding: 14px; }
-.req-done .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-@media (max-width: 860px) { .order { grid-template-columns: minmax(0, 1fr); gap: 32px; } }
+.req-done h3 { font-family: var(--display); font-weight: 600; font-size: 20px; }
+.req-done pre { margin: 0; white-space: pre-wrap; font: 14px/1.55 var(--text); background: var(--paper); border-radius: 10px; padding: 14px; }
+.req-done .row { display: flex; flex-wrap: wrap; gap: 10px; }
+@media (max-width: 900px) { .order-grid { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 520px) { .fld2 { grid-template-columns: minmax(0, 1fr); } form.req, .plan { padding: 22px; } }
 
 /* faq */
-.faq { max-width: 780px; border-top: 1px solid var(--line); }
-.faq details { border-bottom: 1px solid var(--line); }
-.faq summary { cursor: pointer; list-style: none; padding: 20px 40px 20px 0; font-weight: 600; font-size: 17px; position: relative; }
-.faq summary::-webkit-details-marker { display: none; }
-.faq summary::after { content: ""; position: absolute; right: 6px; top: 50%; width: 10px; height: 10px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: translateY(-70%) rotate(45deg); transition: transform .15s; }
-.faq details[open] summary::after { transform: translateY(-30%) rotate(-135deg); }
-.faq details p { padding: 0 0 22px; color: var(--muted); max-width: 64ch; }
+.faq-list { max-width: 880px; border-top: 1px solid #d6dbe6; }
+.faq-list details { border-bottom: 1px solid #d6dbe6; }
+.faq-list summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 22px 0; font-size: clamp(16px, 1.4vw, 19px); font-weight: 600; }
+.faq-list summary::-webkit-details-marker { display: none; }
+.faq-list summary::after { content: "+"; flex: none; font-family: var(--display); font-size: 24px; color: var(--blue); transition: transform .3s; }
+.faq-list details[open] summary::after { transform: rotate(45deg); }
+.faq-list details p { padding: 0 0 22px; color: var(--muted); max-width: 66ch; }
 
-/* final cta */
-.final { text-align: left; }
-.final .box { background: var(--accent); color: var(--on-accent); border-radius: 14px; padding: 48px; display: flex; gap: 32px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
-.final h2 { font-size: clamp(24px, 3vw, 32px); max-width: 20em; }
-.final p { margin-top: 10px; opacity: .85; max-width: 36em; }
-.final .btn { background: var(--on-accent); color: var(--accent); }
-.final .btn:hover { opacity: .92; }
-@media (max-width: 640px) { .final .box { padding: 28px 22px; } }
+/* cta */
+.cta { position: relative; overflow: hidden; color: #fff; background: radial-gradient(80% 100% at 30% 60%, #4b7bff 0%, var(--blue) 40%, #0f1a45 80%, #070b18 100%); padding: clamp(90px, 16vh, 170px) 0 40px; }
+.cta h2 { font-family: var(--display); font-weight: 800; font-size: clamp(32px, 5vw, 76px); line-height: 1; letter-spacing: -0.035em; max-width: 13em; text-shadow: 0 0 40px rgba(160,200,255,.35); }
+.cta p { margin-top: 20px; color: #d4defe; max-width: 32em; font-size: 17px; }
+.cta .ctas { margin-top: 34px; }
+.foot { margin-top: clamp(80px, 14vh, 140px); padding-top: 24px; border-top: 1px solid rgba(255,255,255,.18); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px 28px; font-size: 14px; color: #c3d0f6; padding-bottom: env(safe-area-inset-bottom, 0px); }
+.foot a { color: #c3d0f6; }
 
-footer { border-top: 1px solid var(--line-2); padding: 32px 0 calc(32px + env(safe-area-inset-bottom, 0px)); color: var(--muted); font-size: 14px; }
-footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 32px; justify-content: space-between; }
-footer a { color: var(--muted); }
+/* reveal */
+.rv { opacity: 0; transform: translateY(32px); transition: opacity .9s, transform .9s cubic-bezier(.2,.8,.2,1); }
+.rv.in { opacity: 1; transform: none; }
+.dash.rv.in { transform: perspective(1400px) rotateY(-7deg) rotateX(3deg); }
+.dash.rv.in:hover { transform: none; }
+@media (max-width: 900px) { .dash.rv.in { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .rv { opacity: 1; transform: none; transition: none; } .step:hover, .fcard:hover, .plan:hover { transform: none; } }
 </style>
 </head>
 <body>
 
-<header class="top">
-  <div class="wrap">
-    <a class="logo" href="./">
-      <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 19v-7"/><path d="M12 19V6"/><path d="M18 19v-5"/></svg></span>
-      <span class="name">Грантовий облік</span>
-    </a>
-    <nav class="links" aria-label="Розділи">
-      <a href="#how">Як це працює</a>
-      <a href="#features">Можливості</a>
-      <a href="#security">Безпека</a>
-      <a href="#pricing">Тарифи</a>
-      <a href="#faq">Питання</a>
-    </nav>
-    <div class="act">
-      <a class="btn primary" href="app.html">Відкрити демо</a>
-    </div>
-  </div>
+<header class="nav">
+  <a href="index.html" class="logo"><i><svg width="16" height="16" viewBox="0 0 16 16" fill="#fff" aria-hidden="true"><rect x="2" y="7" width="2.6" height="7" rx="1"/><rect x="6.7" y="2" width="2.6" height="12" rx="1"/><rect x="11.4" y="5" width="2.6" height="9" rx="1"/></svg></i><span>Грантовий облік</span></a>
+  <ul>
+    <li><a href="#how">Як це працює</a></li>
+    <li><a href="#features">Можливості</a></li>
+    <li><a href="#security">Безпека</a></li>
+    <li><a href="#pricing">Тарифи</a></li>
+    <li><a href="#faq">Питання</a></li>
+  </ul>
+  <a href="app.html" class="btn primary">Відкрити демо</a>
 </header>
 
 <main>
-  <div class="hero">
-    <div class="wrap">
-      <div>
-        <h1>Облік гранту за кошторисом без ручного рознесення виписки</h1>
-        <p class="lead">Завантажте банківську виписку — сервіс розподілить платежі по статтях бюджету, покаже залишки й перевитрати та сформує фінансовий звіт донору в Excel.</p>
-        <div class="ctas">
-          <a class="btn primary" href="app.html">Відкрити демо</a>
-          <a class="btn ghost" href="Приклад_виписки_банку.xlsx" download>Приклад виписки</a>
-        </div>
-        <p class="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg>Без реєстрації. Виписка обробляється у вашому браузері й нікуди не надсилається.</p>
+<section class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div>
+      <p class="kicker rv"><b></b>Для ГО, благодійних фондів і їхніх бухгалтерів</p>
+      <h1 class="h1 rv">Облік гранту <em>за кошторисом</em> без ручного рознесення виписки</h1>
+      <p class="lead rv">Завантажте банківську виписку — сервіс розподілить платежі по статтях бюджету, покаже залишки й перевитрати та сформує фінансовий звіт донору в Excel.</p>
+      <div class="ctas rv">
+        <a class="btn primary" href="app.html">Відкрити демо</a>
+        <a class="btn ghost" href="Приклад_виписки_банку.xlsx" download="Приклад_виписки_банку.xlsx" title="Скачати файл-приклад банківської виписки (.xlsx)">Скачати приклад виписки</a>
       </div>
-
-      <div class="win" aria-label="Приклад екрана: кошторис гранту">
-        <div class="win-bar"><span>Гранти / <b>Молодіжні лідери громади</b></span><span class="pill">Активний</span></div>
-        <div class="win-sum">
-          <div><small>Бюджет</small><strong>520 000 ₴</strong></div>
-          <div><small>Витрачено</small><strong>338 420 ₴</strong></div>
-          <div><small>Залишок</small><strong>181 580 ₴</strong></div>
-        </div>
-        <div class="tscroll">
-          <table class="kosh">
-            <thead><tr><th>Стаття кошторису</th><th class="num">План</th><th class="num">Факт</th><th>Використано</th></tr></thead>
-            <tbody>
-              <tr><td>Оренда приміщення</td><td class="num">60 000</td><td class="num">57 500</td><td><div class="use"><span class="bar"><i style="width:96%"></i></span><em>96%</em></div></td></tr>
-              <tr><td>Зарплата координатора</td><td class="num">240 000</td><td class="num">160 000</td><td><div class="use"><span class="bar"><i style="width:67%"></i></span><em>67%</em></div></td></tr>
-              <tr class="over"><td>Обладнання</td><td class="num">80 000</td><td class="num">84 300</td><td><div class="use"><span class="bar"><i style="width:100%"></i></span><em>105%</em></div></td></tr>
-              <tr><td>Тренінги</td><td class="num">90 000</td><td class="num">24 000</td><td><div class="use"><span class="bar"><i style="width:27%"></i></span><em>27%</em></div></td></tr>
-              <tr><td>Комунікація</td><td class="num">50 000</td><td class="num">12 620</td><td><div class="use"><span class="bar"><i style="width:25%"></i></span><em>25%</em></div></td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
+      <p class="privacy rv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Без реєстрації. Виписка обробляється у вашому браузері й нікуди не надсилається.</p>
+    </div>
+    <div class="visual" id="visual" aria-hidden="true">
+      <div class="fallback"></div>
+      <canvas id="gl"></canvas>
+      <div class="vtag t1"><small>Розподілено платежів</small><b>47 з 50</b></div>
+      <div class="vtag t2"><small>Обладнання</small><b>105% бюджету</b></div>
     </div>
   </div>
+  <div class="wordmark" aria-hidden="true">ГРАНТ<span>ОБЛІК</span></div>
+</section>
 
-  <section class="band" id="problem">
-    <div class="wrap">
-      <div class="sh">
-        <h2>Звіт донору не повинен займати тиждень</h2>
-        <p>Коли платежі не розносять одразу, наприкінці проєкту доводиться відновлювати, який платіж до якої статті належав. Ми прибрали цю ручну роботу.</p>
-      </div>
-      <div class="pain">
-        <div class="was">
-          <h3>Як зазвичай</h3>
-          <ul>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg>Копіювати рядки виписки в Excel вручну</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg>Згадувати, до якої статті відноситься кожен платіж</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg>Помітити перевитрату, коли вже пізно погоджувати</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg>Збирати звіт у шаблон донора за кілька днів</li>
-          </ul>
-        </div>
-        <div class="now">
-          <h3>З Грантовим обліком</h3>
-          <ul>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>Виписка завантажується одним файлом</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>Платежі розподіляються за правилами, які ви задали один раз</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>Попередження про перевитрату по статті одразу</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>Фінансовий звіт і реєстр витрат в Excel за хвилину</li>
-          </ul>
-        </div>
-      </div>
-    </div>
-  </section>
+<div class="marquee" aria-hidden="true"><div>
+  <span>Кошторис</span><i>✶</i><span>Банківська виписка</span><i>✶</i><span>Статті бюджету</span><i>✶</i><span>Залишки</span><i>✶</i><span>Перевитрати</span><i>✶</i><span>Звіт донору в Excel</span><i>✶</i>
+  <span>Кошторис</span><i>✶</i><span>Банківська виписка</span><i>✶</i><span>Статті бюджету</span><i>✶</i><span>Залишки</span><i>✶</i><span>Перевитрати</span><i>✶</i><span>Звіт донору в Excel</span><i>✶</i>
+</div></div>
 
-  <section id="how">
-    <div class="wrap">
-      <div class="sh">
-        <h2>Як це працює</h2>
-        <p>Три кроки щомісяця. Перший — лише один раз на грант.</p>
-      </div>
-      <div class="steps">
-        <div class="step"><span class="n">Крок 1</span><h3>Внесіть кошторис</h3><p>Статті й суми з грантової угоди: оренда, зарплата, обладнання. Строк гранту й донор — для звіту.</p></div>
-        <div class="step"><span class="n">Крок 2</span><h3>Завантажте виписку</h3><p>Файл <code>.xlsx</code> або <code>.csv</code> з інтернет-банку. Сервіс запропонує статтю для кожного платежу й запам’ятає ваш вибір.</p></div>
-        <div class="step"><span class="n">Крок 3</span><h3>Сформуйте звіт</h3><p>План, факт, відхилення по кожній статті та реєстр платежів — у файлі Excel, готовому до надсилання донору.</p></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="band" id="features">
-    <div class="wrap">
-      <div class="sh">
-        <h2>Усе, що потрібно для фінансового обліку гранту</h2>
-      </div>
-      <div class="feats">
-        <div class="feat"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16"/><path d="M4 12h10"/><path d="M4 18h13"/></svg></span><div><h3>План і факт по кожній статті</h3><p>Скільки витрачено, скільки лишилось і який відсоток бюджету використано — в одній таблиці.</p></div></div>
-        <div class="feat"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10"/><path d="M4 12h6"/><path d="M15 15l3 3 4-5"/></svg></span><div><h3>Автоматичне рознесення</h3><p>Правила за отримувачем і призначенням платежу. Нерозподілені платежі видно окремим списком.</p></div></div>
-        <div class="feat"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.9L2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></span><div><h3>Контроль перевитрат</h3><p>Попередження, коли стаття перевищена або витрачається швидше, ніж минає час гранту.</p></div></div>
-        <div class="feat"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 16v-4"/><path d="M12 16V8"/><path d="M17 16v-6"/></svg></span><div><h3>Витрати по місяцях</h3><p>Графік витрат за кожен місяць гранту з лінією плану: видно, де темп вищий за запланований.</p></div></div>
-        <div class="feat"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6"/><path d="M9 17h4"/></svg></span><div><h3>Звіт донору в Excel</h3><p>Фінансовий звіт за кошторисом і реєстр витрат. Під шаблон конкретного донора налаштуємо разом із вами.</p></div></div>
-        <div class="feat"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/><path d="M8 4v5"/></svg></span><div><h3>Кілька грантів</h3><p>Перемикайтеся між проєктами організації — кожен зі своїм кошторисом, строками й донором.</p></div></div>
-      </div>
-    </div>
-  </section>
-
-  <section id="report">
-    <div class="wrap rep">
-      <div>
-        <div class="sh" style="margin-bottom:0">
-          <h2>Звіт, який можна одразу надсилати</h2>
-          <p>Файл Excel із двома аркушами: зведення за кошторисом і повний реєстр платежів із датами, отримувачами та призначенням.</p>
-        </div>
-        <ul>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>Назва проєкту, донор, номер угоди, звітний період</li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>Відхилення від плану у гривнях і відсотках</li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>Формат, який відкривається в Excel, Google Таблицях і LibreOffice</li>
-        </ul>
-      </div>
-      <div class="sheet" aria-label="Приклад звіту в Excel">
-        <div class="sheet-tabs"><span class="on">Звіт за кошторисом</span><span>Реєстр витрат</span></div>
-        <div class="tscroll">
-          <table class="xl">
-            <thead><tr><th>Стаття</th><th class="num">План, грн</th><th class="num">Факт, грн</th><th class="num">Відхилення</th></tr></thead>
-            <tbody>
-              <tr><td>Оренда приміщення</td><td class="num">60 000,00</td><td class="num">57 500,00</td><td class="num">−2 500,00</td></tr>
-              <tr><td>Зарплата координатора</td><td class="num">240 000,00</td><td class="num">160 000,00</td><td class="num">−80 000,00</td></tr>
-              <tr><td>Обладнання</td><td class="num">80 000,00</td><td class="num">84 300,00</td><td class="num">+4 300,00</td></tr>
-              <tr><td>Тренінги</td><td class="num">90 000,00</td><td class="num">24 000,00</td><td class="num">−66 000,00</td></tr>
-              <tr><td>Комунікація</td><td class="num">50 000,00</td><td class="num">12 620,00</td><td class="num">−37 380,00</td></tr>
-              <tr class="tot"><td>Разом</td><td class="num">520 000,00</td><td class="num">338 420,00</td><td class="num">−181 580,00</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="band" id="security">
-    <div class="wrap priv">
-      <div class="sh" style="margin-bottom:0">
-        <h2>Банківська виписка залишається у вас</h2>
-        <p>Сервіс працює прямо в браузері. Файл виписки читається на вашому комп’ютері, а дані зберігаються в цьому ж браузері. Ми їх не бачимо і не можемо передати третім особам.</p>
-      </div>
-      <div class="flow">
-        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/><path d="M12 16v4"/></svg>Виписка відкривається на вашому комп’ютері</div>
-        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16"/><path d="M4 12h10"/><path d="M4 18h13"/></svg>Платежі розносяться у браузері</div>
-        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>Звіт зберігається файлом на ваш диск</div>
-        <div class="no"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/></svg>Жодного завантаження виписки на сервер</div>
-      </div>
-    </div>
-  </section>
-
-  <section id="pricing">
-    <div class="wrap">
-      <div class="sh">
-        <h2>Тарифи</h2>
-        <p>Щомісячна підписка з оплатою за рахунком. Вартість сервісу часто можна віднести до адміністративних витрат гранту — уточніть у вашому договорі.</p>
-      </div>
-      <div class="plans">
-        <div class="plan">
-          <h3>Пробний</h3>
-          <div class="cost"><strong>0 ₴</strong></div>
-          <p>Щоб перевірити сервіс на своєму гранті.</p>
-          <ul>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>1 власний грант</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>Усі функції, включно зі звітом в Excel</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>Без реєстрації та без обмеження в часі</li>
-          </ul>
-          <a class="btn ghost" href="app.html">Відкрити демо</a>
-        </div>
-        <div class="plan main">
-          <h3>Організація <span class="tag">Для ГО та фондів</span></h3>
-          <div class="cost"><strong>590 ₴</strong><span>на місяць</span></div>
-          <p>Для однієї організації з кількома грантами.</p>
-          <ul>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>Необмежена кількість грантів</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>Налаштування під формат виписки вашого банку</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>Звіт у шаблоні вашого донора</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>Підтримка в робочі дні</li>
-          </ul>
-          <a class="btn primary" href="#order" data-plan="Організація">Оформити підписку</a>
-        </div>
-        <div class="plan">
-          <h3>Бухгалтер <span class="tag">До 10 організацій</span></h3>
-          <div class="cost"><strong>1 900 ₴</strong><span>на місяць</span></div>
-          <p>Для бухгалтерів і фірм, які ведуть грантовий облік клієнтів.</p>
-          <ul>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>Усе з тарифу «Організація»</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>До 10 організацій-клієнтів</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>Шаблони звітів для різних донорів</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>Пріоритетна підтримка</li>
-          </ul>
-          <a class="btn ghost" href="#order" data-plan="Бухгалтер">Оформити підписку</a>
-        </div>
-      </div>
-      <p class="plans-note">Перші 2 місяці безкоштовно для організацій, які долучаться до тестування й поділяться відгуком.</p>
-    </div>
-  </section>
-
-  <section class="band" id="order">
-    <div class="wrap order">
-      <div>
-        <div class="sh" style="margin-bottom:0">
-          <h2>Оформлення підписки</h2>
-          <p>Без картки та автосписань — так, як зазвичай працюють громадські організації.</p>
-        </div>
-        <ol>
-          <li><span>Залиште заявку з назвою організації та контактом.</span></li>
-          <li><span>Отримайте рахунок на оплату від ФОП.</span></li>
-          <li><span>Після оплати надішлемо ключ доступу. Введіть його в програмі: «Грант» → «Підписка».</span></li>
-        </ol>
-      </div>
-      <form class="req" id="reqForm" novalidate>
-        <div class="fld">
-          <label for="rPlan">Тариф</label>
-          <select id="rPlan" name="plan"><option>Організація</option><option>Бухгалтер</option></select>
-        </div>
-        <div class="fld">
-          <label for="rOrg">Назва організації</label>
-          <input id="rOrg" name="org" type="text" required placeholder="ГО «...» або БФ «...»" autocomplete="organization">
-        </div>
-        <div class="fld2">
-          <div class="fld">
-            <label for="rName">Контактна особа</label>
-            <input id="rName" name="name" type="text" required autocomplete="name">
-          </div>
-          <div class="fld">
-            <label for="rContact">Email або телефон</label>
-            <input id="rContact" name="contact" type="text" required autocomplete="email">
-          </div>
-        </div>
-        <div class="fld">
-          <label for="rNote">Коментар <span class="hint">(необов’язково)</span></label>
-          <textarea id="rNote" name="note" placeholder="Банк, донор, кількість грантів"></textarea>
-        </div>
-        <button class="btn primary" type="submit">Надіслати заявку</button>
-        <p class="hint" id="reqErr" role="alert"></p>
-      </form>
-    </div>
-  </section>
-
-  <section class="band" id="faq">
-    <div class="wrap">
-      <div class="sh"><h2>Питання</h2></div>
-      <div class="faq">
-        <details><summary>Як оплатити підписку?</summary><p>Ми виставляємо рахунок щомісяця, організація оплачує його з рахунку. Після оплати ви отримуєте ключ доступу і вводите його в програмі в розділі «Грант» → «Підписка». Карткою платити не потрібно.</p></details>
-        <details><summary>Які банки підтримуються?</summary><p>Будь-який банк, з якого можна вивантажити виписку в Excel (.xlsx) або CSV. Якщо колонки у вашому файлі називаються інакше, ніж у прикладі, — надішліть зразок без реальних сум, і ми додамо ваш формат.</p></details>
-        <details><summary>Де зберігаються дані?</summary><p>У браузері на вашому комп’ютері. Якщо очистити дані браузера або відкрити сервіс на іншому пристрої, кошторис і платежі потрібно буде внести знову. Збереження в обліковому записі — у планах.</p></details>
-        <details><summary>Чи підійде для бухгалтера, який веде кілька організацій?</summary><p>Так, у сервісі можна вести кілька грантів. Окремий кабінет для бухгалтера з кількома організаціями зараз у розробці — розкажіть, як ви працюєте, і ми врахуємо це.</p></details>
-        <details><summary>Чи можна включити вартість у бюджет гранту?</summary><p>Це залежить від донора: у багатьох грантах є адміністративні витрати, куди входять програмне забезпечення й сервіси. Уточніть у договорі вашого гранту.</p></details>
-        <details><summary>Чи замінює це бухгалтерську програму?</summary><p>Ні. Грантовий облік не веде бухгалтерський облік і не подає звітність до податкової. Він закриває одну задачу: облік витрат гранту за кошторисом і звіт донору.</p></details>
-      </div>
-    </div>
-  </section>
-
-  <section class="final">
-    <div class="wrap">
-      <div class="box">
-        <div>
-          <h2>Подивіться на своєму прикладі</h2>
-          <p>Демо вже містить тестовий грант. Завантажте приклад виписки або свою — і сформуйте звіт.</p>
-        </div>
-        <a class="btn" href="app.html">Відкрити демо</a>
-      </div>
-    </div>
-  </section>
-</main>
-
-<footer>
+<section class="dark sec" id="how">
   <div class="wrap">
-    <span>© 2026 Грантовий облік</span>
-    <span>Облік витрат гранту за кошторисом для ГО та благодійних фондів</span>
+    <div class="sec-head">
+      <h2 class="h2 rv">Як це працює</h2>
+      <p class="rv">Три кроки щомісяця замість кількох днів в Excel. Кошторис вносите один раз на весь грант.</p>
+    </div>
+    <div class="steps">
+      <div class="step rv"><div class="n">01</div><h3>Внесіть кошторис</h3><p>Статті й суми з грантової угоди: оренда, зарплата, обладнання. Плюс строк гранту й донор — для звіту.</p></div>
+      <div class="step rv"><div class="n">02</div><h3>Завантажте виписку</h3><p>Файл з інтернет-банку. Сервіс запропонує статтю для кожного платежу й запам’ятає ваш вибір.</p><div class="chips"><span>XLSX</span><span>CSV</span></div></div>
+      <div class="step rv"><div class="n">03</div><h3>Сформуйте звіт</h3><p>План, факт, відхилення по кожній статті та реєстр платежів — у файлі Excel, готовому до надсилання донору.</p></div>
+    </div>
+
+    <div class="dash-wrap">
+      <div class="rv">
+        <h3>Кошторис під контролем щомісяця</h3>
+        <p>Бюджет, витрачено й залишок — на одному екрані. Перевитрату видно одразу після завантаження виписки, а не наприкінці проєкту.</p>
+      </div>
+      <div class="dash rv" aria-label="Приклад екрана: кошторис гранту">
+        <div class="dash-top"><span>Гранти / <b>Молодіжні лідери громади</b></span><span class="pill-ok">Активний</span></div>
+        <div class="kpis">
+          <div>Бюджет<b data-count="520000">520 000 ₴</b></div>
+          <div>Витрачено<b data-count="338420">338 420 ₴</b></div>
+          <div>Залишок<b data-count="181580">181 580 ₴</b></div>
+        </div>
+        <div class="tscroll">
+          <table>
+            <thead><tr><th>Стаття кошторису</th><th class="r">План</th><th class="r">Факт</th><th>Використано</th></tr></thead>
+            <tbody>
+              <tr><td>Оренда приміщення</td><td class="r">60 000</td><td class="r">57 500</td><td><div class="bar"><i style="--w:96%"></i><em>96%</em></div></td></tr>
+              <tr><td>Зарплата координатора</td><td class="r">240 000</td><td class="r">160 000</td><td><div class="bar"><i style="--w:67%"></i><em>67%</em></div></td></tr>
+              <tr><td>Обладнання<span class="tag-over">перевитрата</span></td><td class="r">80 000</td><td class="r">84 300</td><td><div class="bar over"><i style="--w:100%"></i><em>105%</em></div></td></tr>
+              <tr><td>Тренінги</td><td class="r">90 000</td><td class="r">24 000</td><td><div class="bar"><i style="--w:27%"></i><em>27%</em></div></td></tr>
+              <tr><td>Комунікація</td><td class="r">50 000</td><td class="r">12 620</td><td><div class="bar"><i style="--w:25%"></i><em>25%</em></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
   </div>
-</footer>
+</section>
+
+<section class="dark features sec" id="features">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 class="h2 rv">Можливості</h2>
+      <p class="rv">Усе, що бухгалтер і координатор проєкту роблять руками щомісяця.</p>
+    </div>
+    <div class="fgrid">
+      <div class="fcard rv"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10"/><path d="M4 12h6"/><path d="M15 15l3 3 4-5"/></svg></span><h3>Рознесення платежів</h3><p>Правила за отримувачем і призначенням платежу. Нерозподілені платежі видно окремим списком.</p></div>
+      <div class="fcard light rv"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.9L2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></span><h3>Контроль перевитрат</h3><p>Попередження, коли стаття перевищена або витрачається швидше, ніж минає строк гранту.</p></div>
+      <div class="fcard rv"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16"/><path d="M4 12h10"/><path d="M4 18h13"/></svg></span><h3>План і факт по статтях</h3><p>Скільки витрачено, скільки лишилось і який відсоток бюджету використано — в одній таблиці.</p></div>
+      <div class="fcard rv"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 16v-4"/><path d="M12 16V8"/><path d="M17 16v-6"/></svg></span><h3>Витрати по місяцях</h3><p>Графік витрат за кожен місяць гранту з лінією плану: видно, де темп вищий за запланований.</p></div>
+      <div class="fcard light wide rv"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6"/><path d="M9 17h4"/></svg></span><div><h3>Звіт донору в Excel</h3><p>Два аркуші: зведення за кошторисом із відхиленнями та повний реєстр платежів. Відкривається в Excel, Google Таблицях і LibreOffice. Під шаблон конкретного донора налаштуємо разом із вами.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="security">
+  <div class="wrap sec-grid">
+    <div>
+      <h2 class="big-q rv">Ваша виписка <em>не залишає</em> ваш комп’ютер</h2>
+      <p class="rv">Сервіс працює прямо в браузері: файл читається локально, дані зберігаються в цьому ж браузері. Ми їх не бачимо й не можемо нікому передати.</p>
+    </div>
+    <div class="sec-list">
+      <div class="sec-item rv"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/><path d="M12 16v4"/></svg></span><div><b>Обробка в браузері</b><p>Платежі розносяться на вашому комп’ютері.</p></div></div>
+      <div class="sec-item rv"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg></span><div><b>Результат — у вас</b><p>Звіт зберігається файлом Excel на ваш диск.</p></div></div>
+      <div class="sec-item no rv"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/></svg></span><div><b>Без доступу до банку</b><p>Не потрібні паролі, акаунт чи підключення до інтернет-банкінгу.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="pricing sec" id="pricing">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 class="h2 rv">Тарифи</h2>
+      <p class="rv">Щомісячна підписка з оплатою за рахунком. Вартість сервісу часто можна віднести до адміністративних витрат гранту — уточніть у договорі.</p>
+    </div>
+    <div class="plans">
+      <div class="plan rv">
+        <h3>Пробний</h3>
+        <div class="price">0 ₴</div>
+        <p>Щоб перевірити сервіс на своєму гранті.</p>
+        <ul><li>1 власний грант</li><li>Усі функції, включно зі звітом в Excel</li><li>Без реєстрації та обмеження в часі</li></ul>
+        <a class="btn ghost" href="app.html">Відкрити демо</a>
+      </div>
+      <div class="plan hot rv">
+        <h3>Організація <span>Для ГО та фондів</span></h3>
+        <div class="price">590 ₴ <small>/ місяць</small></div>
+        <p>Для однієї організації з кількома грантами.</p>
+        <ul><li>Необмежена кількість грантів</li><li>Налаштування під формат виписки вашого банку</li><li>Звіт у шаблоні вашого донора</li><li>Підтримка в робочі дні</li></ul>
+        <a class="btn light" href="#order" data-plan="Організація">Оформити підписку</a>
+      </div>
+      <div class="plan rv">
+        <h3>Бухгалтер <span>До 10 організацій</span></h3>
+        <div class="price">1 900 ₴ <small>/ місяць</small></div>
+        <p>Для бухгалтерів і фірм, які ведуть грантовий облік клієнтів.</p>
+        <ul><li>Усе з тарифу «Організація»</li><li>До 10 організацій-клієнтів</li><li>Шаблони звітів для різних донорів</li><li>Пріоритетна підтримка</li></ul>
+        <a class="btn ghost" href="#order" data-plan="Бухгалтер">Оформити підписку</a>
+      </div>
+    </div>
+    <p class="plans-note rv">Перші 2 місяці безкоштовно для організацій, які долучаться до тестування й поділяться відгуком.</p>
+  </div>
+</section>
+
+<section class="sec" id="order">
+  <div class="wrap order-grid">
+    <div>
+      <h2 class="h2 rv">Оформлення</h2>
+      <p class="rv">Без картки та автосписань — так, як зазвичай працюють громадські організації.</p>
+      <ol class="order-steps rv">
+        <li><span>Залиште заявку з назвою організації та контактом.</span></li>
+        <li><span>Отримайте рахунок на оплату від ФОП.</span></li>
+        <li><span>Після оплати надішлемо ключ доступу. Введіть його в програмі: «Грант» → «Підписка».</span></li>
+      </ol>
+    </div>
+    <form class="req rv" id="reqForm" novalidate>
+      <div class="fld">
+        <label for="rPlan">Тариф</label>
+        <select id="rPlan" name="plan"><option>Організація</option><option>Бухгалтер</option></select>
+      </div>
+      <div class="fld">
+        <label for="rOrg">Назва організації</label>
+        <input id="rOrg" name="org" type="text" required placeholder="ГО «...» або БФ «...»" autocomplete="organization">
+      </div>
+      <div class="fld2">
+        <div class="fld"><label for="rName">Контактна особа</label><input id="rName" name="name" type="text" required autocomplete="name"></div>
+        <div class="fld"><label for="rContact">Email або телефон</label><input id="rContact" name="contact" type="text" required autocomplete="email"></div>
+      </div>
+      <div class="fld">
+        <label for="rNote">Коментар <span class="hint">(необов’язково)</span></label>
+        <textarea id="rNote" name="note" placeholder="Банк, донор, кількість грантів"></textarea>
+      </div>
+      <button class="btn primary" type="submit">Надіслати заявку</button>
+      <p class="hint" id="reqErr" role="alert"></p>
+    </form>
+  </div>
+</section>
+
+<section class="sec" id="faq" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head"><h2 class="h2 rv">Питання</h2></div>
+    <div class="faq-list rv">
+      <details><summary>Як оплатити підписку?</summary><p>Ми виставляємо рахунок щомісяця, організація оплачує його з рахунку. Після оплати ви отримуєте ключ доступу і вводите його в програмі в розділі «Грант» → «Підписка». Карткою платити не потрібно.</p></details>
+      <details><summary>Які банки підтримуються?</summary><p>Будь-який банк, з якого можна вивантажити виписку в Excel (.xlsx) або CSV. Якщо колонки у вашому файлі називаються інакше, ніж у прикладі, — надішліть зразок без реальних сум, і ми додамо ваш формат.</p></details>
+      <details><summary>Де зберігаються дані?</summary><p>У браузері на вашому комп’ютері. Якщо очистити дані браузера або відкрити сервіс на іншому пристрої, кошторис і платежі потрібно буде внести знову. Для цього в розділі «Звіти» є резервна копія.</p></details>
+      <details><summary>Що робити, якщо платіж віднесено не до тієї статті?</summary><p>Оберіть правильну статтю в розділі «Платежі» — залишки та звіт оновляться одразу.</p></details>
+      <details><summary>Чи підійде для бухгалтера, який веде кілька організацій?</summary><p>Так, у сервісі можна вести кілька грантів. Окремий кабінет для кількох організацій зараз у розробці — розкажіть, як ви працюєте, і ми врахуємо це.</p></details>
+      <details><summary>Чи замінює це бухгалтерську програму?</summary><p>Ні. Грантовий облік не веде бухгалтерський облік і не подає звітність до податкової. Він закриває одну задачу: облік витрат гранту за кошторисом і звіт донору.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="wrap">
+    <h2 class="rv">Зведіть грант без хаосу в Excel</h2>
+    <p class="rv">Демо вже містить тестовий грант. Завантажте приклад виписки або свою — і сформуйте звіт.</p>
+    <div class="ctas rv">
+      <a class="btn light" href="app.html">Відкрити демо</a>
+      <a class="btn outline" href="#pricing">Тарифи</a>
+    </div>
+    <div class="foot">
+      <span>© 2026 Грантовий облік</span>
+      <span>Облік витрат гранту за кошторисом для ГО та благодійних фондів</span>
+      <a href="mailto:kravachamp81@gmail.com">kravachamp81@gmail.com</a>
+    </div>
+  </div>
+</section>
+</main>
 
 <script>
 (function () {
-  // Куди приходять заявки. Впишіть email, і форма відкриватиме лист на цю адресу.
+  var fmt = function (n) { return Math.round(n).toLocaleString("uk-UA").replace(/,/g, " ") + " ₴"; };
+  var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!("IntersectionObserver" in window)) { document.querySelectorAll(".rv").forEach(function (e) { e.classList.add("in"); }); return; }
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      e.target.classList.add("in");
+      if (!reduce) e.target.querySelectorAll("[data-count]").forEach(function (b) {
+        var to = +b.dataset.count, t0 = performance.now();
+        var step = function (now) { var k = Math.min(1, (now - t0) / 1400); b.textContent = fmt(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); };
+        requestAnimationFrame(step);
+      });
+      io.unobserve(e.target);
+    });
+  }, { threshold: 0.15 });
+  document.querySelectorAll(".rv").forEach(function (el) { io.observe(el); });
+})();
+
+(function () {
+  // Куди приходять заявки.
   var CONTACT_EMAIL = "kravachamp81@gmail.com";
   var form = document.getElementById("reqForm");
   document.querySelectorAll("[data-plan]").forEach(function (a) {
@@ -537,32 +500,119 @@ footer a { color: var(--muted); }
       "Організація: " + v("rOrg") + "\n" +
       "Контактна особа: " + v("rName") + "\n" +
       "Контакт: " + v("rContact") + (v("rNote") ? "\nКоментар: " + v("rNote") : "");
-    var done = document.createElement("div");
-    done.className = "req-done";
+    var done = document.createElement("div"); done.className = "req-done";
     var h = document.createElement("h3"); h.textContent = "Заявку підготовлено";
     var p = document.createElement("p"); p.className = "hint";
+    p.textContent = "Відкриється лист у вашій пошті. Якщо цього не сталося, надішліть текст нижче на " + CONTACT_EMAIL + ".";
     var pre = document.createElement("pre"); pre.textContent = text;
     var row = document.createElement("div"); row.className = "row";
+    var mail = document.createElement("a"); mail.className = "btn primary";
+    mail.href = "mailto:" + CONTACT_EMAIL + "?subject=" + encodeURIComponent("Заявка на підписку: " + v("rOrg")) + "&body=" + encodeURIComponent(text);
+    mail.textContent = "Відкрити лист";
     var copy = document.createElement("button"); copy.type = "button"; copy.className = "btn ghost"; copy.textContent = "Скопіювати текст";
     copy.addEventListener("click", function () {
       (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(function () { copy.textContent = "Скопійовано"; }, function () {
         var r = document.createRange(); r.selectNodeContents(pre); var sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
       });
     });
-    if (CONTACT_EMAIL) {
-      p.textContent = "Відкриється лист у вашій пошті. Якщо цього не сталося, надішліть текст нижче на " + CONTACT_EMAIL + ".";
-      var mail = document.createElement("a"); mail.className = "btn primary";
-      mail.href = "mailto:" + CONTACT_EMAIL + "?subject=" + encodeURIComponent("Заявка на підписку: " + v("rOrg")) + "&body=" + encodeURIComponent(text);
-      mail.textContent = "Відкрити лист"; row.appendChild(mail);
-      location.href = mail.href;
-    } else {
-      p.textContent = "Скопіюйте текст і надішліть нам. Контакт для заявок з’явиться тут найближчим часом.";
-    }
-    row.appendChild(copy);
+    row.append(mail, copy);
     done.append(h, p, pre, row);
     form.replaceChildren(done);
+    location.href = mail.href;
   });
 })();
+</script>
+
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+<script type="module">
+// 3D: кошторис, складений з платежів. Легка сцена лише в межах першого екрана.
+import * as THREE from "three";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+const box = document.getElementById("visual");
+const canvas = document.getElementById("gl");
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let renderer = null;
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); } catch (e) { renderer = null; }
+if (renderer) {
+  box.classList.add("gl");
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
+  camera.position.z = 8;
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  const key = new THREE.DirectionalLight(0xffffff, 2); key.position.set(3, 5, 6); scene.add(key);
+  const rim = new THREE.DirectionalLight(0x4b7bff, 3); rim.position.set(-5, -2, -4); scene.add(rim);
+  scene.add(new THREE.AmbientLight(0xffffff, 0.3));
+
+  const sphere = new THREE.Group(); scene.add(sphere);
+  const NC = innerWidth < 860 ? 260 : 420, R = 1.6, dirs = [];
+  for (let i = 0; i < NC; i++) {
+    const y = 1 - (i / (NC - 1)) * 2, r = Math.sqrt(1 - y * y), th = i * 2.399963;
+    dirs.push(new THREE.Vector3(Math.cos(th) * r, y, Math.sin(th) * r));
+  }
+  const mat = new THREE.MeshStandardMaterial({ roughness: 0.32, metalness: 0.15 });
+  const cubes = new THREE.InstancedMesh(new RoundedBoxGeometry(0.26, 0.26, 0.26, 2, 0.05), mat, dirs.length);
+  const data = dirs.map((d, i) => {
+    const q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(new THREE.Vector3(), d, new THREE.Vector3(0, 1, 0)));
+    q.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.random() * Math.PI));
+    const k = Math.random();
+    cubes.setColorAt(i, new THREE.Color(k < 0.55 ? 0x2346a6 : k < 0.86 ? 0xf2f4f9 : k < 0.96 ? 0x111a33 : 0xc9372c));
+    return { d, q, ph: Math.random() * 6.28, sc: new THREE.Vector3().randomDirection().multiplyScalar(2 + Math.random() * 3) };
+  });
+  sphere.add(cubes);
+  const chrome = new THREE.MeshStandardMaterial({ color: 0x1c2230, metalness: 1, roughness: 0.18 });
+  const core = new THREE.Mesh(new THREE.IcosahedronGeometry(0.55, 2), chrome);
+  sphere.add(core);
+
+  const dummy = new THREE.Object3D();
+  const mouse = { x: 0, y: 0 }; let sx = 0, sy = 0;
+  addEventListener("pointermove", (e) => { mouse.x = e.clientX / innerWidth * 2 - 1; mouse.y = -(e.clientY / innerHeight * 2 - 1); }, { passive: true });
+
+  function resize() {
+    const w = box.clientWidth, h = box.clientHeight;
+    if (!w || !h) return;
+    renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+  }
+  addEventListener("resize", resize); resize();
+
+  let visible = true, running = false;
+  const t0 = performance.now();
+  function place(t, intro) {
+    for (let i = 0; i < data.length; i++) {
+      const c = data[i];
+      const f = 1 + 0.03 * Math.sin(t * 1.5 + c.ph);
+      dummy.position.copy(c.d).multiplyScalar(R * f).addScaledVector(c.sc, intro * intro * 1.6);
+      dummy.quaternion.copy(c.q);
+      dummy.rotateZ(intro * 5);
+      dummy.updateMatrix(); cubes.setMatrixAt(i, dummy.matrix);
+    }
+    cubes.instanceMatrix.needsUpdate = true;
+  }
+  function frame(now) {
+    running = false;
+    const t = (now - t0) / 1000;
+    const intro = reduce ? 0 : Math.max(0, 1 - t / 1.8);
+    sx += (mouse.x - sx) * 0.05; sy += (mouse.y - sy) * 0.05;
+    sphere.rotation.y = (reduce ? 0.6 : t * 0.15) + sx * 0.5;
+    sphere.rotation.x = -sy * 0.3 + (reduce ? 0 : 0.1 * Math.sin(t * 0.3));
+    core.rotation.set(t * 0.3, t * 0.45, 0);
+    place(t, intro);
+    renderer.render(scene, camera);
+    if (visible && !reduce) { running = true; requestAnimationFrame(frame); }
+  }
+  new IntersectionObserver((es) => {
+    visible = es[0].isIntersecting;
+    if (visible && !running) { running = true; requestAnimationFrame(frame); }
+  }).observe(box);
+  running = true; requestAnimationFrame(frame);
+}
 </script>
 </body>
 </html>

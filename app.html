@@ -7,7 +7,7 @@
 <title>BusinessFlow Грантовий облік</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Onest:wght@400;500;600;700&display=swap">
 <style>
 /* Layout: «кошторис» workspace — light sidebar, page title with one plain line of help, the grant's plan/fact table is the centre of every screen. Stamp-blue ink is the only accent; status colours appear only where they mean something. */
 :root {
@@ -290,11 +290,85 @@ th { position: sticky; top: 0; }
   .card > .tablebox table th:first-child, .card > .tablebox table td:first-child { padding-left: 16px; }
   .card > .tablebox table th:last-child, .card > .tablebox table td:last-child { padding-right: 16px; }
 }
+
+/* v9: brand — matches the home page: navy sidebar, deep blue ink, Unbounded for titles and key numbers */
+:root {
+  --bg: #eef0f5; --surface: #ffffff; --surface-2: #f5f7fb; --fg: #111a33; --muted: #5a6178;
+  --line: #dde2ec; --line-2: #e9ecf3; --track: #e6e9f0;
+  --accent: #2346a6; --accent-soft: #e7ecfb; --accent-fg: #ffffff;
+  --side: #0b1024; --side-fg: #c3cbe4; --side-mute: #7d87a8; --side-line: rgba(255,255,255,.1); --side-on: rgba(61,102,224,.32);
+  --display: "Unbounded", "Onest", system-ui, sans-serif;
+  --shadow: 0 1px 2px rgba(17,26,51,.04), 0 10px 28px -14px rgba(17,26,51,.12);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d1226; --surface: #141b33; --surface-2: #11172c; --fg: #e8ecf7; --muted: #9aa3bd;
+    --line: #263052; --line-2: #1e2744; --track: #243052;
+    --accent: #8fa9f0; --accent-soft: #1d2a52; --accent-fg: #0b1024;
+    --side: #070b18; --shadow: none;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d1226; --surface: #141b33; --surface-2: #11172c; --fg: #e8ecf7; --muted: #9aa3bd;
+  --line: #263052; --line-2: #1e2744; --track: #243052;
+  --accent: #8fa9f0; --accent-soft: #1d2a52; --accent-fg: #0b1024;
+  --side: #070b18; --shadow: none;
+}
+body::before { background: var(--side); }
+.side { background: var(--side); border-right-color: var(--side); color: var(--side-fg); }
+.side .logo b { color: #fff; font-family: var(--display); font-weight: 600; font-size: 12.5px; letter-spacing: -.01em; white-space: nowrap; }
+.side .logo small { color: var(--side-mute); }
+.side .logo .mark { background: #3d66e0; color: #fff; border-radius: 9px; width: 32px; height: 32px; }
+.side .navlbl { color: var(--side-mute); }
+.side .nav a { color: var(--side-fg); border-radius: 10px; padding: 9px 12px; }
+.side .nav a:hover { color: #fff; background: rgba(255,255,255,.06); }
+.side .nav a[aria-current="page"] { color: #fff; background: var(--side-on); }
+.side .side-foot { border-top-color: var(--side-line); color: var(--side-mute); }
+.side .side-foot b { color: #fff; }
+.vt h1 { font-family: var(--display); font-weight: 700; font-size: 24px; letter-spacing: -.025em; }
+.gh-title h2 { font-family: var(--display); font-weight: 700; font-size: 20px; letter-spacing: -.02em; }
+.card-h h2 { font-family: var(--display); font-weight: 600; font-size: 15px; letter-spacing: -.01em; }
+.card, .sum, .next, .upload { border-radius: 16px; border-color: var(--line); box-shadow: var(--shadow); }
+.card { padding: 20px 22px; }
+.card > .tablebox { margin: 0 -22px; }
+.card > .tablebox table th:first-child, .card > .tablebox table td:first-child { padding-left: 22px; }
+.card > .tablebox table th:last-child, .card > .tablebox table td:last-child { padding-right: 22px; }
+.sum > div { padding: 16px 20px; }
+.sum b { font-family: var(--display); font-weight: 700; font-size: clamp(17px, 1.7vw, 22px); letter-spacing: -.02em; }
+.next { border-left-width: 5px; }
+button, .filebtn { border-radius: 10px; padding: 8px 16px; }
+button:not(.ghost):not(.icon):not(.danger), .filebtn:not(.ghost) { box-shadow: 0 6px 16px -6px color-mix(in srgb, var(--accent) 60%, transparent); }
+.filters button { box-shadow: none !important; }
+button.small, .filebtn.small { padding: 6px 12px; border-radius: 9px; }
+input[type="text"], input[type="date"], input[type="number"], select { border-radius: 9px; padding: 8px 11px; }
+.filters { border-radius: 11px; }
+.filters button { border-radius: 8px; }
+.bar { border-radius: 99px; }
+.bar i { border-radius: 99px; }
+.months span { border-radius: 6px; }
+.mchart .col i { border-radius: 5px 5px 0 0; }
+.chip, .badge, .gh-title .status { border-radius: 99px; padding-left: 10px; padding-right: 10px; }
+.paywall, .confirm { border-radius: 14px; }
+.fileic { border-radius: 11px; }
+th { background: var(--surface-2); }
+@media (max-width: 860px) {
+  .side { border-bottom-color: var(--side); }
+  .side .nav a { border-radius: 0; padding: 10px 10px 12px; }
+  .side .nav a[aria-current="page"] { background: transparent; border-bottom-color: #8fa9f0; }
+}
+@media (max-width: 480px) {
+  .vt h1 { font-size: 20px; }
+  .card { padding: 16px; }
+  .card > .tablebox { margin: 0 -16px; }
+  .card > .tablebox table th:first-child, .card > .tablebox table td:first-child { padding-left: 16px; }
+  .card > .tablebox table th:last-child, .card > .tablebox table td:last-child { padding-right: 16px; }
+  .sum > div { padding: 12px 14px; }
+}
 </style>
 
 <div class="app">
   <aside class="side" aria-label="Меню">
-    <a class="logo" href="./" title="На головну" style="color:inherit;text-decoration:none">
+    <a class="logo" href="index.html" title="На головну" style="color:inherit;text-decoration:none">
       <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9"></path><path d="M10 19V5"></path><path d="M16 19v-7"></path><path d="M21 19H3"></path></svg></span>
       <div><b>Грантовий облік</b><small>BusinessFlow</small></div>
     </a>
@@ -1109,7 +1183,7 @@ th { position: sticky; top: 0; }
     if (after) after();
   }
   function keyForm(id, btnId) {
-    return `<div class="lic-row"><input type="text" id="${id}" placeholder="Ключ доступу, напр. O2701-XXXXX-XXXXXX" autocomplete="off" spellcheck="false" aria-label="Ключ доступу"><button type="button" class="small" id="${btnId}">Активувати</button><a href="./#pricing">Тарифи та оформлення</a></div>`;
+    return `<div class="lic-row"><input type="text" id="${id}" placeholder="Ключ доступу, напр. O2701-XXXXX-XXXXXX" autocomplete="off" spellcheck="false" aria-label="Ключ доступу"><button type="button" class="small" id="${btnId}">Активувати</button><a href="index.html#pricing">Тарифи та оформлення</a></div>`;
   }
   function renderLic() {
     const l = license();

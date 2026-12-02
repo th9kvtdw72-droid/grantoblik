@@ -173,17 +173,40 @@ table.xl { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 4
 @media (max-width: 860px) { .priv { grid-template-columns: minmax(0, 1fr); gap: 32px; } }
 
 /* pricing */
-.price { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); overflow: hidden; }
-.price > div { padding: 32px; min-width: 0; }
-.price > div + div { border-left: 1px solid var(--line); background: var(--band); }
-.price .tag { display: inline-block; font-size: 13px; font-weight: 600; color: var(--accent); background: var(--accent-soft); padding: 3px 10px; border-radius: 99px; }
-.price h3 { font-size: 30px; margin: 14px 0 6px; letter-spacing: -0.01em; }
-.price p { color: var(--muted); }
-.price ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
-.price li { display: flex; gap: 10px; font-size: 15.5px; }
-.price li svg { width: 18px; height: 18px; color: var(--ok); flex: none; margin-top: 3px; }
-.price .btn { margin-top: 24px; }
-@media (max-width: 760px) { .price { grid-template-columns: minmax(0, 1fr); } .price > div + div { border-left: 0; border-top: 1px solid var(--line); } .price > div { padding: 24px; } }
+.plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; align-items: stretch; }
+.plan { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); padding: 28px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.plan.main { border: 2px solid var(--accent); }
+.plan h3 { font-size: 18px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.plan .tag { font-size: 12px; font-weight: 600; color: var(--accent); background: var(--accent-soft); padding: 2px 9px; border-radius: 99px; }
+.plan .cost { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+.plan .cost strong { font-size: 36px; font-weight: 700; letter-spacing: -0.02em; line-height: 1; }
+.plan .cost span { color: var(--muted); font-size: 15px; }
+.plan > p { color: var(--muted); font-size: 15px; }
+.plan ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; flex: 1; align-content: start; }
+.plan li { display: flex; gap: 10px; font-size: 15px; }
+.plan li svg { width: 18px; height: 18px; color: var(--ok); flex: none; margin-top: 3px; }
+.plan .btn { width: 100%; }
+.plans-note { margin-top: 20px; color: var(--muted); font-size: 14.5px; }
+@media (max-width: 900px) { .plans { grid-template-columns: minmax(0, 1fr); } }
+
+/* order */
+.order { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 56px; align-items: start; }
+.order ol { margin: 22px 0 0; padding: 0; list-style: none; display: grid; gap: 14px; counter-reset: o; }
+.order ol li { counter-increment: o; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; font-size: 15.5px; }
+.order ol li::before { content: counter(o); width: 28px; height: 28px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: 14px; display: grid; place-items: center; }
+form.req { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); padding: 28px; display: grid; gap: 16px; min-width: 0; }
+.fld { display: grid; gap: 6px; min-width: 0; }
+.fld label { font-size: 14px; font-weight: 500; }
+.fld input, .fld select, .fld textarea { font: 15px var(--font); color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; width: 100%; min-width: 0; }
+.fld textarea { min-height: 84px; resize: vertical; }
+.fld input:focus, .fld select:focus, .fld textarea:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: var(--accent); }
+.fld2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+.req .hint { font-size: 13.5px; color: var(--muted); }
+.req-done { display: grid; gap: 12px; }
+.req-done pre { margin: 0; white-space: pre-wrap; font: 14px/1.5 var(--font); background: var(--band); border: 1px solid var(--line-2); border-radius: 8px; padding: 14px; }
+.req-done .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+@media (max-width: 860px) { .order { grid-template-columns: minmax(0, 1fr); gap: 32px; } }
+@media (max-width: 520px) { .fld2 { grid-template-columns: minmax(0, 1fr); } form.req, .plan { padding: 22px; } }
 
 /* faq */
 .faq { max-width: 780px; border-top: 1px solid var(--line); }
@@ -220,7 +243,7 @@ footer a { color: var(--muted); }
       <a href="#how">Як це працює</a>
       <a href="#features">Можливості</a>
       <a href="#security">Безпека</a>
-      <a href="#pricing">Умови</a>
+      <a href="#pricing">Тарифи</a>
       <a href="#faq">Питання</a>
     </nav>
     <div class="act">
@@ -374,25 +397,89 @@ footer a { color: var(--muted); }
   <section id="pricing">
     <div class="wrap">
       <div class="sh">
-        <h2>Умови</h2>
-        <p>Зараз ми працюємо з першими організаціями й налаштовуємо сервіс під їхні банки та шаблони донорів.</p>
+        <h2>Тарифи</h2>
+        <p>Щомісячна підписка з оплатою за рахунком. Вартість сервісу часто можна віднести до адміністративних витрат гранту — уточніть у вашому договорі.</p>
       </div>
-      <div class="price">
-        <div>
-          <span class="tag">Тестовий період</span>
-          <h3>0 грн</h3>
-          <p>Перші 2 місяці для організацій і бухгалтерів, які приєднаються до тестування.</p>
-          <a class="btn primary" href="app.html">Спробувати демо</a>
-        </div>
-        <div>
+      <div class="plans">
+        <div class="plan">
+          <h3>Пробний</h3>
+          <div class="cost"><strong>0 ₴</strong></div>
+          <p>Щоб перевірити сервіс на своєму гранті.</p>
           <ul>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>1 власний грант</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>Усі функції, включно зі звітом в Excel</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>Без реєстрації та без обмеження в часі</li>
+          </ul>
+          <a class="btn ghost" href="app.html">Відкрити демо</a>
+        </div>
+        <div class="plan main">
+          <h3>Організація <span class="tag">Для ГО та фондів</span></h3>
+          <div class="cost"><strong>590 ₴</strong><span>на місяць</span></div>
+          <p>Для однієї організації з кількома грантами.</p>
+          <ul>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>Необмежена кількість грантів</li>
             <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>Налаштування під формат виписки вашого банку</li>
             <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>Звіт у шаблоні вашого донора</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>Без обмежень на кількість грантів і платежів</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>Після тесту — щомісячна підписка; оплата за рахунком</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>Підтримка в робочі дні</li>
           </ul>
+          <a class="btn primary" href="#order" data-plan="Організація">Оформити підписку</a>
+        </div>
+        <div class="plan">
+          <h3>Бухгалтер <span class="tag">До 10 організацій</span></h3>
+          <div class="cost"><strong>1 900 ₴</strong><span>на місяць</span></div>
+          <p>Для бухгалтерів і фірм, які ведуть грантовий облік клієнтів.</p>
+          <ul>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>Усе з тарифу «Організація»</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>До 10 організацій-клієнтів</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>Шаблони звітів для різних донорів</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>Пріоритетна підтримка</li>
+          </ul>
+          <a class="btn ghost" href="#order" data-plan="Бухгалтер">Оформити підписку</a>
         </div>
       </div>
+      <p class="plans-note">Перші 2 місяці безкоштовно для організацій, які долучаться до тестування й поділяться відгуком.</p>
+    </div>
+  </section>
+
+  <section class="band" id="order">
+    <div class="wrap order">
+      <div>
+        <div class="sh" style="margin-bottom:0">
+          <h2>Оформлення підписки</h2>
+          <p>Без картки та автосписань — так, як зазвичай працюють громадські організації.</p>
+        </div>
+        <ol>
+          <li><span>Залиште заявку з назвою організації та контактом.</span></li>
+          <li><span>Отримайте рахунок на оплату від ФОП.</span></li>
+          <li><span>Після оплати надішлемо ключ доступу. Введіть його в програмі: «Грант» → «Підписка».</span></li>
+        </ol>
+      </div>
+      <form class="req" id="reqForm" novalidate>
+        <div class="fld">
+          <label for="rPlan">Тариф</label>
+          <select id="rPlan" name="plan"><option>Організація</option><option>Бухгалтер</option></select>
+        </div>
+        <div class="fld">
+          <label for="rOrg">Назва організації</label>
+          <input id="rOrg" name="org" type="text" required placeholder="ГО «...» або БФ «...»" autocomplete="organization">
+        </div>
+        <div class="fld2">
+          <div class="fld">
+            <label for="rName">Контактна особа</label>
+            <input id="rName" name="name" type="text" required autocomplete="name">
+          </div>
+          <div class="fld">
+            <label for="rContact">Email або телефон</label>
+            <input id="rContact" name="contact" type="text" required autocomplete="email">
+          </div>
+        </div>
+        <div class="fld">
+          <label for="rNote">Коментар <span class="hint">(необов’язково)</span></label>
+          <textarea id="rNote" name="note" placeholder="Банк, донор, кількість грантів"></textarea>
+        </div>
+        <button class="btn primary" type="submit">Надіслати заявку</button>
+        <p class="hint" id="reqErr" role="alert"></p>
+      </form>
     </div>
   </section>
 
@@ -400,6 +487,7 @@ footer a { color: var(--muted); }
     <div class="wrap">
       <div class="sh"><h2>Питання</h2></div>
       <div class="faq">
+        <details><summary>Як оплатити підписку?</summary><p>Ми виставляємо рахунок щомісяця, організація оплачує його з рахунку. Після оплати ви отримуєте ключ доступу і вводите його в програмі в розділі «Грант» → «Підписка». Карткою платити не потрібно.</p></details>
         <details><summary>Які банки підтримуються?</summary><p>Будь-який банк, з якого можна вивантажити виписку в Excel (.xlsx) або CSV. Якщо колонки у вашому файлі називаються інакше, ніж у прикладі, — надішліть зразок без реальних сум, і ми додамо ваш формат.</p></details>
         <details><summary>Де зберігаються дані?</summary><p>У браузері на вашому комп’ютері. Якщо очистити дані браузера або відкрити сервіс на іншому пристрої, кошторис і платежі потрібно буде внести знову. Збереження в обліковому записі — у планах.</p></details>
         <details><summary>Чи підійде для бухгалтера, який веде кілька організацій?</summary><p>Так, у сервісі можна вести кілька грантів. Окремий кабінет для бухгалтера з кількома організаціями зараз у розробці — розкажіть, як ви працюєте, і ми врахуємо це.</p></details>
@@ -429,5 +517,52 @@ footer a { color: var(--muted); }
   </div>
 </footer>
 
+<script>
+(function () {
+  // Куди приходять заявки. Впишіть email, і форма відкриватиме лист на цю адресу.
+  var CONTACT_EMAIL = "";
+  var form = document.getElementById("reqForm");
+  document.querySelectorAll("[data-plan]").forEach(function (a) {
+    a.addEventListener("click", function () { document.getElementById("rPlan").value = a.getAttribute("data-plan"); });
+  });
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var err = document.getElementById("reqErr");
+    var need = ["rOrg", "rName", "rContact"].filter(function (id) { return !document.getElementById(id).value.trim(); });
+    if (need.length) { err.textContent = "Заповніть назву організації, контактну особу та email або телефон."; document.getElementById(need[0]).focus(); return; }
+    err.textContent = "";
+    var v = function (id) { return document.getElementById(id).value.trim(); };
+    var text = "Заявка на підписку «Грантовий облік»\n" +
+      "Тариф: " + v("rPlan") + "\n" +
+      "Організація: " + v("rOrg") + "\n" +
+      "Контактна особа: " + v("rName") + "\n" +
+      "Контакт: " + v("rContact") + (v("rNote") ? "\nКоментар: " + v("rNote") : "");
+    var done = document.createElement("div");
+    done.className = "req-done";
+    var h = document.createElement("h3"); h.textContent = "Заявку підготовлено";
+    var p = document.createElement("p"); p.className = "hint";
+    var pre = document.createElement("pre"); pre.textContent = text;
+    var row = document.createElement("div"); row.className = "row";
+    var copy = document.createElement("button"); copy.type = "button"; copy.className = "btn ghost"; copy.textContent = "Скопіювати текст";
+    copy.addEventListener("click", function () {
+      (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(function () { copy.textContent = "Скопійовано"; }, function () {
+        var r = document.createRange(); r.selectNodeContents(pre); var sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+      });
+    });
+    if (CONTACT_EMAIL) {
+      p.textContent = "Відкриється лист у вашій пошті. Якщо цього не сталося, надішліть текст нижче на " + CONTACT_EMAIL + ".";
+      var mail = document.createElement("a"); mail.className = "btn primary";
+      mail.href = "mailto:" + CONTACT_EMAIL + "?subject=" + encodeURIComponent("Заявка на підписку: " + v("rOrg")) + "&body=" + encodeURIComponent(text);
+      mail.textContent = "Відкрити лист"; row.appendChild(mail);
+      location.href = mail.href;
+    } else {
+      p.textContent = "Скопіюйте текст і надішліть нам. Контакт для заявок з’явиться тут найближчим часом.";
+    }
+    row.appendChild(copy);
+    done.append(h, p, pre, row);
+    form.replaceChildren(done);
+  });
+})();
+</script>
 </body>
 </html>

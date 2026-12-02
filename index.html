@@ -531,17 +531,13 @@ form.req { background: #fff; border: 1px solid #e2e6ef; border-radius: 22px; pad
       done.append(h, p);
       form.replaceChildren(done);
     };
-    var finished = false;
-    var ctrl = window.AbortController ? new AbortController() : null;
-    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); if (!finished) { finished = true; showFallback(); } }, 12000);
     fetch("https://formsubmit.co/ajax/" + CONTACT_EMAIL, {
-      method: "POST", signal: ctrl ? ctrl.signal : undefined,
+      method: "POST",
       headers: { "Content-Type": "application/json", "Accept": "application/json" },
       body: JSON.stringify({ _subject: "Заявка на підписку: " + v("rOrg"), _template: "box", _captcha: "false", "Тариф": v("rPlan"), "Організація": v("rOrg"), "Контактна особа": v("rName"), "Контакт": v("rContact"), "Коментар": v("rNote") || "—" })
     }).then(function (r) { return r.json(); }).then(function (d) {
-      if (finished) return; finished = true; clearTimeout(timer);
       if (d && (d.success === true || d.success === "true")) showOk(); else showFallback();
-    }).catch(function () { if (finished) return; finished = true; clearTimeout(timer); showFallback(); });
+    }).catch(showFallback);
   });
 })();
 </script>

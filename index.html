@@ -456,6 +456,7 @@ form.req { background: #fff; border: 1px solid #e2e6ef; border-radius: 22px; pad
       <span>© 2026 Грантовий облік</span>
       <span>Облік витрат гранту за кошторисом для ГО та благодійних фондів</span>
       <a href="mailto:kravachamp81@gmail.com">kravachamp81@gmail.com</a>
+      <a href="https://t.me/Kravchenko81" target="_blank" rel="noopener">Telegram: @Kravchenko81</a>
     </div>
   </div>
 </section>
@@ -500,25 +501,43 @@ form.req { background: #fff; border: 1px solid #e2e6ef; border-radius: 22px; pad
       "Організація: " + v("rOrg") + "\n" +
       "Контактна особа: " + v("rName") + "\n" +
       "Контакт: " + v("rContact") + (v("rNote") ? "\nКоментар: " + v("rNote") : "");
-    var done = document.createElement("div"); done.className = "req-done";
-    var h = document.createElement("h3"); h.textContent = "Заявку підготовлено";
-    var p = document.createElement("p"); p.className = "hint";
-    p.textContent = "Відкриється лист у вашій пошті. Якщо цього не сталося, надішліть текст нижче на " + CONTACT_EMAIL + ".";
-    var pre = document.createElement("pre"); pre.textContent = text;
-    var row = document.createElement("div"); row.className = "row";
-    var mail = document.createElement("a"); mail.className = "btn primary";
-    mail.href = "mailto:" + CONTACT_EMAIL + "?subject=" + encodeURIComponent("Заявка на підписку: " + v("rOrg")) + "&body=" + encodeURIComponent(text);
-    mail.textContent = "Відкрити лист";
-    var copy = document.createElement("button"); copy.type = "button"; copy.className = "btn ghost"; copy.textContent = "Скопіювати текст";
-    copy.addEventListener("click", function () {
-      (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(function () { copy.textContent = "Скопійовано"; }, function () {
-        var r = document.createRange(); r.selectNodeContents(pre); var sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+    var btn = form.querySelector("button[type=submit]");
+    btn.disabled = true; btn.textContent = "Надсилаємо…";
+    var showFallback = function () {
+      var done = document.createElement("div"); done.className = "req-done";
+      var h = document.createElement("h3"); h.textContent = "Надішліть заявку листом";
+      var p = document.createElement("p"); p.className = "hint";
+      p.textContent = "Не вдалося надіслати заявку автоматично. Натисніть «Відкрити лист» або скопіюйте текст і надішліть його на " + CONTACT_EMAIL + ".";
+      var pre = document.createElement("pre"); pre.textContent = text;
+      var row = document.createElement("div"); row.className = "row";
+      var mail = document.createElement("a"); mail.className = "btn primary";
+      mail.href = "mailto:" + CONTACT_EMAIL + "?subject=" + encodeURIComponent("Заявка на підписку: " + v("rOrg")) + "&body=" + encodeURIComponent(text);
+      mail.textContent = "Відкрити лист";
+      var copy = document.createElement("button"); copy.type = "button"; copy.className = "btn ghost"; copy.textContent = "Скопіювати текст";
+      copy.addEventListener("click", function () {
+        (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(function () { copy.textContent = "Скопійовано"; }, function () {
+          var r = document.createRange(); r.selectNodeContents(pre); var sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+        });
       });
-    });
-    row.append(mail, copy);
-    done.append(h, p, pre, row);
-    form.replaceChildren(done);
-    location.href = mail.href;
+      row.append(mail, copy);
+      done.append(h, p, pre, row);
+      form.replaceChildren(done);
+    };
+    var showOk = function () {
+      var done = document.createElement("div"); done.className = "req-done";
+      var h = document.createElement("h3"); h.textContent = "Заявку надіслано";
+      var p = document.createElement("p"); p.className = "hint";
+      p.textContent = "Дякуємо! Ми зв’яжемося з вами протягом робочого дня за контактом: " + v("rContact") + ".";
+      done.append(h, p);
+      form.replaceChildren(done);
+    };
+    fetch("https://formsubmit.co/ajax/" + CONTACT_EMAIL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify({ _subject: "Заявка на підписку: " + v("rOrg"), _template: "box", _captcha: "false", "Тариф": v("rPlan"), "Організація": v("rOrg"), "Контактна особа": v("rName"), "Контакт": v("rContact"), "Коментар": v("rNote") || "—" })
+    }).then(function (r) { return r.json(); }).then(function (d) {
+      if (d && (d.success === true || d.success === "true")) showOk(); else showFallback();
+    }).catch(showFallback);
   });
 })();
 </script>

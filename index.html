@@ -261,7 +261,7 @@ form.req { background: #fff; border: 1px solid #e2e6ef; border-radius: 22px; pad
     <li><a href="#pricing">Тарифи</a></li>
     <li><a href="#faq">Питання</a></li>
   </ul>
-  <a href="app.html" class="btn primary">Відкрити демо</a>
+  <a href="app.html" class="btn primary">Увійти</a>
 </header>
 
 <main>
@@ -272,10 +272,10 @@ form.req { background: #fff; border: 1px solid #e2e6ef; border-radius: 22px; pad
       <h1 class="h1 rv">Облік гранту <em>за кошторисом</em> без ручного рознесення виписки</h1>
       <p class="lead rv">Завантажте банківську виписку — сервіс розподілить платежі по статтях бюджету, покаже залишки й перевитрати та сформує фінансовий звіт донору в Excel.</p>
       <div class="ctas rv">
-        <a class="btn primary" href="app.html">Відкрити демо</a>
+        <a class="btn primary" href="#order">Отримати доступ</a>
         <a class="btn ghost" href="Приклад_виписки_банку.xlsx" download="Приклад_виписки_банку.xlsx" title="Скачати файл-приклад банківської виписки (.xlsx)">Скачати приклад виписки</a>
       </div>
-      <p class="privacy rv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Без реєстрації. Виписка обробляється у вашому браузері й нікуди не надсилається.</p>
+      <p class="privacy rv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Виписка обробляється у вашому браузері й нікуди не надсилається.</p>
     </div>
     <div class="visual" id="visual" aria-hidden="true">
       <div class="fallback"></div>
@@ -371,11 +371,11 @@ form.req { background: #fff; border: 1px solid #e2e6ef; border-radius: 22px; pad
     </div>
     <div class="plans">
       <div class="plan rv">
-        <h3>Пробний</h3>
-        <div class="price">0 ₴</div>
-        <p>Щоб перевірити сервіс на своєму гранті.</p>
-        <ul><li>1 власний грант</li><li>Усі функції, включно зі звітом в Excel</li><li>Без реєстрації та обмеження в часі</li></ul>
-        <a class="btn ghost" href="app.html">Відкрити демо</a>
+        <h3>Тестування</h3>
+        <div class="price">0 ₴ <small>/ 1-й місяць</small></div>
+        <p>Для організацій, які долучаться до тестування й поділяться відгуком.</p>
+        <ul><li>Ключ доступу на 1 місяць після заявки</li><li>Усі функції, включно зі звітом в Excel</li><li>Далі — тариф «Організація» або «Бухгалтер»</li></ul>
+        <a class="btn ghost" href="#order" data-plan="Організація">Подати заявку</a>
       </div>
       <div class="plan hot rv">
         <h3>Організація <span>Для ГО та фондів</span></h3>
@@ -392,7 +392,6 @@ form.req { background: #fff; border: 1px solid #e2e6ef; border-radius: 22px; pad
         <a class="btn ghost" href="#order" data-plan="Бухгалтер">Оформити підписку</a>
       </div>
     </div>
-    <p class="plans-note rv">Перший місяць безкоштовно для організацій, які долучаться до тестування й поділяться відгуком.</p>
   </div>
 </section>
 
@@ -447,9 +446,9 @@ form.req { background: #fff; border: 1px solid #e2e6ef; border-radius: 22px; pad
 <section class="cta">
   <div class="wrap">
     <h2 class="rv">Зведіть грант без хаосу в Excel</h2>
-    <p class="rv">Демо вже містить тестовий грант. Завантажте приклад виписки або свою — і сформуйте звіт.</p>
+    <p class="rv">Залиште заявку — ми надішлемо ключ доступу до програми.</p>
     <div class="ctas rv">
-      <a class="btn light" href="app.html">Відкрити демо</a>
+      <a class="btn light" href="#order">Отримати доступ</a>
       <a class="btn outline" href="#pricing">Тарифи</a>
     </div>
     <div class="foot">

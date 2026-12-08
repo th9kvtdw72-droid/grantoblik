@@ -985,6 +985,7 @@ th { background: var(--surface-2); }
         const h = low(headers[i]);
         if (c.key === "amount" && /(комісі|курс|еквівалент|залишок|кешбек)/.test(h)) continue;
         if (c.key === "date" && /(валютування)/.test(h)) continue;
+        if (c.key === "cp" && /(рахун|iban|єдрпоу|едрпоу|іпн|код|мфо|банк)/.test(h)) continue;
         if (h.includes(w)) { map[c.key] = i; used.add(i); break outer; }
       }
     }
@@ -1007,7 +1008,9 @@ th { background: var(--surface-2); }
       if (d) return `${d.y}-${String(d.m).padStart(2, "0")}-${String(d.d).padStart(2, "0")}`;
     }
     const s = norm(v);
-    let m = s.match(/(\d{1,2})[./-](\d{1,2})[./-](\d{2,4})/);
+    let m = s.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
+    if (m) return `${m[1]}-${m[2].padStart(2, "0")}-${m[3].padStart(2, "0")}`;
+    m = s.match(/(\d{1,2})[./-](\d{1,2})[./-](\d{2,4})/);
     if (m) { const y = m[3].length === 2 ? "20" + m[3] : m[3]; return `${y}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`; }
     m = s.match(/(\d{4})-(\d{2})-(\d{2})/);
     return m ? `${m[1]}-${m[2]}-${m[3]}` : null;

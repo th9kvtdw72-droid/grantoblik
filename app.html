@@ -925,7 +925,7 @@ th { background: var(--surface-2); }
 
   $("grantSel").addEventListener("change", (e) => { state.activeId = e.target.value; lastImport = null; $("mapBox").hidden = true; commit(); });
   $("newGrant").addEventListener("click", () => {
-    if (!isLicensed() && ownGrants() >= TRIAL_GRANTS) { paywall("Ви вже ведете власний грант."); return; }
+    if (atLimit()) { paywall("Ви вже ведете " + grantsWord(ownGrants()) + "."); return; }
     const g = blankGrant();
     state.grants.push(g); state.activeId = g.id; lastImport = null; $("mapBox").hidden = true;
     commit();
@@ -1104,7 +1104,7 @@ th { background: var(--surface-2); }
         const header = findHeader(rows);
         if (G().demo) {
           // never mix real statements into the example grant
-          if (!isLicensed() && ownGrants() >= TRIAL_GRANTS) { paywall("Виписку відкрито на прикладі гранту, а власний грант у вас уже є. Оберіть свій грант у списку вгорі й завантажте виписку туди."); $("file").value = ""; return; }
+          if (atLimit()) { paywall("Виписку відкрито на прикладі гранту, а нового гранту ваш тариф уже не дозволяє. Оберіть свій грант у списку вгорі й завантажте виписку туди."); $("file").value = ""; return; }
           const ng = blankGrant();
           state.grants.push(ng); state.activeId = ng.id;
         }
@@ -1209,7 +1209,8 @@ th { background: var(--surface-2); }
   const LIC_KEY = "bf-license";
   const LIC_SALT = "grantoblik-2026-k1";
   const TRIAL_GRANTS = 1;
-  const PLANS = { O: "Організація", B: "Бухгалтер" };
+  const PLANS = { S: "Старт", O: "Організація", B: "Бюро" };
+  const PLAN_GRANTS = { S: 1, O: 10, B: Infinity };
   function licHash(str) {
     let h = 0x811c9dc5;
     for (const ch of str) { h ^= ch.codePointAt(0); h = Math.imul(h, 0x01000193) >>> 0; }
@@ -1219,17 +1220,19 @@ th { background: var(--surface-2); }
   }
   function parseKey(raw) {
     const k = String(raw || "").toUpperCase().replace(/\s+/g, "");
-    const m = /^([OB])(\d{2})(\d{2})-([A-Z0-9]{5})-([0-9A-F]{6})$/.exec(k);
+    const m = /^([SOB])(\d{2})(\d{2})-([A-Z0-9]{5})-([0-9A-F]{6})$/.exec(k);
     if (!m) return null;
     if (licHash(LIC_SALT + m[1] + m[2] + m[3] + m[4]) !== m[5]) return null;
     const mm = +m[3];
     if (mm < 1 || mm > 12) return null;
     const until = new Date(2000 + +m[2], mm, 0, 23, 59, 59);
-    return { key: k, plan: PLANS[m[1]], until, expired: until < new Date() };
+    return { key: k, code: m[1], plan: PLANS[m[1]], limit: PLAN_GRANTS[m[1]], until, expired: until < new Date() };
   }
   function license() { try { return parseKey(localStorage.getItem(LIC_KEY)); } catch (e) { return null; } }
   const isLicensed = () => { const l = license(); return !!(l && !l.expired); };
   const ownGrants = () => state.grants.filter((x) => !x.demo).length;
+  const grantLimit = () => { const l = license(); return l && !l.expired ? l.limit : TRIAL_GRANTS; };
+  const atLimit = () => ownGrants() >= grantLimit();
   const licDate = (d) => d.toLocaleDateString("uk-UA", { day: "2-digit", month: "2-digit", year: "numeric" });
   function activate(inputId, after) {
     const p = parseKey($(inputId).value);
@@ -1263,7 +1266,7 @@ th { background: var(--surface-2); }
     $("trialBadge").hidden = ok;
     const body = $("licBody");
     if (ok) {
-      body.innerHTML = `<div class="lic-ok"><span class="pill">Активна</span><span>Тариф «${esc(l.plan)}», діє до ${esc(licDate(l.until))}</span><button type="button" class="ghost small" id="licRemove">Видалити ключ з цього браузера</button></div>`;
+      body.innerHTML = `<div class="lic-ok"><span class="pill">Активна</span><span>Тариф «${esc(l.plan)}» (${l.limit === Infinity ? "грантів без обмежень" : "до " + l.limit + " " + (l.limit === 1 ? "гранту" : "грантів")}), діє до ${esc(licDate(l.until))}</span><button type="button" class="ghost small" id="licRemove">Видалити ключ з цього браузера</button></div>`;
       $("licRemove").addEventListener("click", () => {
         showConfirm("Видалити ключ доступу з цього браузера? Дані грантів залишаться.", "Видалити ключ", () => { try { localStorage.removeItem(LIC_KEY); } catch (e) {} renderLic(); toast("Ключ видалено."); });
       });
@@ -1274,9 +1277,20 @@ th { background: var(--surface-2); }
       $("licInput").addEventListener("keydown", (e) => { if (e.key === "Enter") activate("licInput"); });
     }
   }
+  function grantsWord(n) {
+    const d = n % 10, h = n % 100;
+    if (d === 1 && h !== 11) return n + " власний грант";
+    if (d >= 2 && d <= 4 && (h < 12 || h > 14)) return n + " власні гранти";
+    return n + " власних грантів";
+  }
+  function limitText() {
+    const l = license();
+    if (!l || l.expired) return "У пробній версії можна вести " + TRIAL_GRANTS + " власний грант.";
+    return "На тарифі «" + l.plan + "» можна вести до " + l.limit + " " + (l.limit === 1 ? "гранту" : "грантів") + ". Більше — на тарифі «" + (l.code === "S" ? "Організація" : "Бюро") + "».";
+  }
   function paywall(reason) {
     const box = $("paywall");
-    box.innerHTML = `<b>Потрібна підписка</b><span>${esc(reason)} У пробній версії можна вести ${TRIAL_GRANTS} власний грант. Введіть ключ доступу або оформіть підписку.</span>` + keyForm("pwInput", "pwGo") + `<div><button type="button" class="ghost small" id="pwClose">Закрити</button></div>`;
+    box.innerHTML = `<b>Потрібен інший тариф</b><span>${esc(reason)} ${limitText()} Введіть ключ іншого тарифу або змініть підписку.</span>` + keyForm("pwInput", "pwGo") + `<div><button type="button" class="ghost small" id="pwClose">Закрити</button></div>`;
     box.hidden = false;
     $("pwGo").addEventListener("click", () => activate("pwInput", () => { box.hidden = true; }));
     $("pwInput").addEventListener("keydown", (e) => { if (e.key === "Enter") activate("pwInput", () => { box.hidden = true; }); });
